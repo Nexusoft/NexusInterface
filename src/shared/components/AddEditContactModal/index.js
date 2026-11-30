@@ -78,9 +78,36 @@ const validateGenesis = (value) =>
   value && value?.length !== 64 ? __('Invalid user ID') : undefined;
 
 const validateEmail = (value) =>
-  value && !emailRegex.test(value.toLowerCase())
+  value?.trim() && !emailRegex.test(value.trim().toLowerCase())
     ? __('Invalid email')
     : undefined;
+
+const validPhone = (value) =>
+  /^\+?(?:\d+|\(\d+\))(?:[\s.-]*(?:\d+|\(\d+\)))*$/.test(value) &&
+  value.replace(/\D/g, '').length >= 7 &&
+  value.replace(/\D/g, '').length <= 15;
+
+const validatePhone = (value) =>
+  value?.trim() && !validPhone(value.trim())
+    ? __('Enter a valid phone number with 7–15 digits, optionally starting with + and a country code.')
+    : undefined;
+
+const formatEmail = (value) => value?.trim() || '';
+const formatPhone = (value) => {
+  const phone = value?.trim() || '';
+  if (!validPhone(phone)) return phone;
+  const digits = phone.replace(/\D/g, '');
+  if (!phone.startsWith('+') && digits.length === 10) {
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+  if (digits.length === 11 && digits.startsWith('1')) {
+    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+  }
+  return phone;
+};
+
+const emailConfig = { format: formatEmail, formatOnBlur: true };
+const phoneConfig = { format: formatPhone, formatOnBlur: true };
 
 export default function AddEditContactModal({ edit, contact, prefill }) {
   const theme = useTheme();
@@ -130,6 +157,8 @@ export default function AddEditContactModal({ edit, contact, prefill }) {
                   delete contact.mine;
                   delete contact.notMine;
                   contact.addresses = addresses;
+                  contact.email = formatEmail(contact.email);
+                  contact.phoneNumber = formatPhone(contact.phoneNumber);
 
                   if (edit) {
                     updateContact(oldName, contact);
@@ -204,8 +233,13 @@ export default function AddEditContactModal({ edit, contact, prefill }) {
                     name="email"
                     skin={inputSkin}
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    config={emailConfig}
                     validate={validateEmail}
-                    placeholder={__('Email address')}
+                    placeholder="name@example.com"
                   />
                 </FormField>
 
@@ -213,7 +247,12 @@ export default function AddEditContactModal({ edit, contact, prefill }) {
                   <ContactInput
                     name="phoneNumber"
                     skin={inputSkin}
-                    placeholder={__('Phone number')}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    config={phoneConfig}
+                    validate={validatePhone}
+                    placeholder="+1 (555) 123-4567"
                   />
                 </FormField>
 
