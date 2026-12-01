@@ -584,6 +584,8 @@ function buildConfiguredCoreParams(settings, configuration) {
   // conf, and defaults the SSL API port to 8443 unless apisslport is set —
   // both of which leave the GUI stuck on "Connecting to Nexus Core..." while
   // P2P still works.
+  // These legacy SSL flags do not establish that Core peer traffic is
+  // authenticated or encrypted; see docs/security/core-transport.md.
   const params = [
     '-daemon',
     '-server',
