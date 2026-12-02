@@ -32,6 +32,10 @@ changing API HTTPS. It does **not** disable P2P or require encrypted P2P.
   on this build as an all-path downgrade guarantee. The shared TLS context
   accepts invalid peer certificates and normally serves a generated local
   certificate, so successful legacy TLS does not authenticate peer identity.
+- **Handshake completion.** The legacy inbound accept loop could mistake
+  socket readiness for a completed handshake. The pending Core socket
+  changes in the mining TLS layer already fix this shared code path; the
+  protocol-floor patch does not duplicate that change.
 
 The Interface-to-Core API is separate: remote Core endpoints require HTTPS
 and certificate verification; literal loopback is allowed to use plaintext
@@ -55,11 +59,12 @@ tunnel where confidentiality or peer identity is required.
 2. **Verify the Core pilot independently.** Use its opt-in flags below.
    Assert stable port mapping, outbound pins checked before LLP traffic,
    strict-mode plaintext rejection across every connection path, and
-   compatibility behavior behind a shared NAT address. Verify peer traffic
-   after the handshake by exchanging VERSION and syncing blocks; exercise
-   concurrent reads and writes, invalid certificates, reconnects, and pin
-   changes. Do not enable the pilot by default until the Core release
-   criteria pass, including Windows support and key rotation.
+   compatibility behavior behind a shared NAT address. Require a completed
+   handshake before counting a connection as TLS. Verify peer traffic by
+   exchanging VERSION and syncing blocks; exercise concurrent reads and
+   writes, invalid certificates, reconnects, and pin changes. Do not enable
+   the pilot by default until the Core release criteria pass, including
+   Windows support and key rotation.
 3. **Expose measured state before changing defaults.** Have Core report the
    transport per connection and, for TLS, its negotiated version, cipher
    and verification mode. In the Interface, label old cores without those
