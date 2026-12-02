@@ -77,6 +77,18 @@ test('Interface API overrides preserve Core P2P TLS pilot settings', () => {
   assert.equal(fromKeyValues(updated).apiport, '18080');
 });
 
+test('legacy peer TLS CLI defaults never override explicit Core configuration', () => {
+  const resolve = (text) => resolveEmbeddedCoreConnection(fromKeyValues(text), {
+    generatedApiPassword: 'local-test-password',
+  });
+  assert.deepEqual(resolve('').connection.legacyPeerTlsDefaults, ['-ssl=1', '-p2pssl=1']);
+  const explicit = resolve('ssl=0 # legacy P2P listener off\napissl=1\n');
+  assert.deepEqual(explicit.connection.legacyPeerTlsDefaults, ['-p2pssl=1']);
+  assert.equal(explicit.conf.ssl, '0 # legacy P2P listener off');
+  assert.equal(explicit.connection.apiSSL, true);
+  assert.deepEqual(resolve('ssl=1\np2pssl=0\n').connection.legacyPeerTlsDefaults, []);
+});
+
 test('resolveApiPortSSL prefers Core apisslport over wallet apiportssl alias', () => {
   // Core only honors apisslport; apiportssl is a historical wallet-only alias.
   assert.equal(resolveApiPortSSL({ apisslport: '7099' }, '8443'), '7099');

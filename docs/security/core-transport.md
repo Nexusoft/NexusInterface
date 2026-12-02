@@ -1,16 +1,37 @@
 # Core transport security
 
-The embedded Core launch requests `-ssl=1`, `-p2pssl=1` and, by default,
-`-apissl=1`. These flags must not be interpreted as proof that node-to-node
-traffic is encrypted or that peer identities are authenticated.
+## Audit: what the Interface actually encrypts
 
-On the inspected LLL-TAO `NODE5` branch, `-p2pssl` is not read. `-ssl`
-enables the Tritium SSL listener but its configured SSL port is zero: a bind
-can select an ephemeral port rather than a discoverable peer TLS endpoint.
-Peer connection attempts may fall back to plaintext. The shared SSL context
-also uses a verification callback that accepts invalid certificates and, when
-no certificate is configured, generates an ephemeral localhost certificate.
-Neither constitutes authenticated peer transport.
+The Interface launches the bundled Core and calls its API. Core, not the
+Interface, owns Tritium peer-to-peer (P2P) sockets. The Interface retains
+its historical `-ssl=1` and `-p2pssl=1` defaults, but now defers to explicit
+`ssl=` and `p2pssl=` entries in the embedded Core's `nexus.conf`. For example,
+`ssl=0` disables the legacy peer TLS listener on the audited Core without
+changing API HTTPS. It does **not** disable P2P or require encrypted P2P.
+
+- **Protocol floor and negotiation.** The bundled Linux x64 build (Core
+  5.1.7-rc6 build 4, OpenSSL 3.5.9) rejected TLS 1.0 and 1.1 and negotiated
+  TLS 1.2 and 1.3 on both the legacy Tritium TLS socket and the API HTTPS
+  socket under its default policy in an isolated test. With a deliberately
+  permissive OpenSSL configuration, the same binary accepted TLS 1.0.
+  Legacy Core had no explicit minimum on its shared TLS context; the floor
+  depended on the library policy, not the Interface. A separate Core patch
+  sets an explicit TLS 1.2 floor and still allows newer versions. The Linux
+  result does not establish behavior on macOS, Windows, or override builds.
+- **Scope and lifetime.** On a socket that successfully negotiates TLS, Core
+  uses `SSL_read` and `SSL_write` for subsequent LLP messages, including
+  queued writes. It does not unwrap the socket back to plaintext after the
+  handshake. The bundled Linux build exchanged Tritium VERSION messages
+  over both TLS 1.2 and 1.3 after the handshake. A new connection makes a
+  new transport decision.
+- **Coverage and trust.** On this Core, `p2pssl` is ignored. The legacy
+  Tritium TLS listener binds port zero, which the OS resolves to an
+  ephemeral port. The plaintext listener is separate and active by
+  default. Legacy peer selection can fall back to plaintext and built-in
+  seed connections explicitly dial plaintext. Do not treat `sslrequired`
+  on this build as an all-path downgrade guarantee. The shared TLS context
+  accepts invalid peer certificates and normally serves a generated local
+  certificate, so successful legacy TLS does not authenticate peer identity.
 
 The Interface-to-Core API is separate: remote Core endpoints require HTTPS
 and certificate verification; literal loopback is allowed to use plaintext
@@ -22,10 +43,29 @@ not yet ready for deployment. Until authenticated transports and peer
 discovery are implemented and tested end to end, use a trusted encrypted
 tunnel where confidentiality or peer identity is required.
 
-A safe P2P upgrade needs stable peer certificates or another authenticated
-identity scheme, a discoverable TLS port/capability, verification on outgoing
-connections, and an explicit compatibility and no-downgrade policy. It must
-be rolled out separately from the Interface API and mining transports.
+## Upgrade and verification plan
+
+1. **Legacy TLS baseline.** Land the explicit Core TLS 1.2 floor separately
+   from the P2P pilot. Rebuild candidate Core assets on Linux, macOS and
+   Windows, recording the source revision and OpenSSL version. On each
+   packaged build, require protocol-version rejection for TLS 1.0/1.1 and
+   successful TLS 1.2/1.3 negotiation (prefer 1.3 when both ends support it).
+   Verify API requests, peer I/O after handshakes, reconnects and unchanged
+   non-TLS listener policy. A TLS floor is not peer authentication.
+2. **Verify the Core pilot independently.** Use its opt-in flags below.
+   Assert stable port mapping, outbound pins checked before LLP traffic,
+   strict-mode plaintext rejection across every connection path, and
+   compatibility behavior behind a shared NAT address. Verify peer traffic
+   after the handshake by exchanging VERSION and syncing blocks; exercise
+   concurrent reads and writes, invalid certificates, reconnects, and pin
+   changes. Do not enable the pilot by default until the Core release
+   criteria pass, including Windows support and key rotation.
+3. **Expose measured state before changing defaults.** Have Core report the
+   transport per connection and, for TLS, its negotiated version, cipher
+   and verification mode. In the Interface, label old cores without those
+   fields **Unknown**, not **Plaintext** or **Secure**. Label the API and
+   P2P separately. Gate any future Interface control on an explicit Core
+   capability, not a launch flag or successful API request.
 
 ## Opt-in Core P2P TLS pilot
 

@@ -215,6 +215,9 @@ function resolveEmbeddedCoreConnection(configInput, settings = {}) {
     conf: config,
     connection: {
       ip: '127.0.0.1',
+      legacyPeerTlsDefaults: ['ssl', 'p2pssl']
+        .filter((flag) => !Object.hasOwn(config, flag))
+        .map((flag) => `-${flag}=1`),
       apiSSL: useSSL,
       apiPort: desiredPort,
       apiPortSSL: desiredPortSSL,

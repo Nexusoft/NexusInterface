@@ -8,11 +8,10 @@ const { promisify } = require('node:util');
 const test = require('node:test');
 const loadModule = require('../helpers/load-module');
 const { isCoreApiOwnedByProcess } = require('../../src/main/coreApiOwnership');
+const { fromKeyValues, resolveEmbeddedCoreConnection } = require('../../src/main/ipc/coreConf');
 
-const configuration = {
-  ip: '127.0.0.1', apiSSL: false, apiPort: '8080', apiPortSSL: '8443',
-  apiUser: 'wallet', apiPassword: 'test-password',
-};
+const apiSettings = { embeddedCoreUseNonSSL: true, generatedApiPassword: 'test-password' };
+const { connection: configuration } = resolveEmbeddedCoreConnection({}, apiSettings);
 
 function coreFixture(options = {}) {
   let now = 0;
@@ -21,6 +20,10 @@ function coreFixture(options = {}) {
   let spawns = 0;
   let rpcStops = 0;
   const signals = [];
+  const { connection } = resolveEmbeddedCoreConnection(
+    fromKeyValues(options.conf),
+    apiSettings,
+  );
   const settings = {
     coreDataDir: '/wallet/data', embeddedCoreBinaryPath: '/wallet/nexus',
     coreAPIPolicy: 1,
@@ -30,7 +33,7 @@ function coreFixture(options = {}) {
     './settings': { loadSettingsFromFile: () => settings },
     './coreRpc': {
       clearCoreConfigCache() {},
-      getCoreConfiguration: async () => configuration,
+      getCoreConfiguration: async () => connection,
       probeCoreApi: async () => {
         probes++;
         return options.probe?.(probes) || { ok: false, error: 'API starting' };
@@ -62,8 +65,9 @@ function coreFixture(options = {}) {
           ? `1234 /wallet/nexus -datadir=${options.otherDataDir || '/wallet/data'}\n`
           : '', ''),
     },
-    'cross-spawn': () => {
+    'cross-spawn': (_file, args) => {
       spawns++;
+      options.onSpawn?.(args);
       const child = new EventEmitter();
       child.pid = 5678;
       child.unref = () => {};
@@ -127,6 +131,20 @@ test('asynchronous Core spawn errors reject startup without an unhandled child e
   await assert.rejects(fixture.core.startConfiguredCore(), (received) => received === error);
   assert.equal(fixture.counts().spawns, 1);
   assert.equal(fixture.counts().probes, 0);
+});
+
+test('embedded launch defers to explicit peer TLS settings without changing API transport', async () => {
+  let args;
+  const fixture = coreFixture({
+    running: false,
+    conf: 'ssl=0',
+    onSpawn: (params) => { args = params; },
+    probe: () => ({ ok: true }),
+  });
+  assert.equal((await fixture.core.startConfiguredCore()).started, true);
+  assert.ok(!args.some((arg) => arg.startsWith('-ssl=')));
+  assert.ok(args.includes('-p2pssl=1'));
+  assert.ok(args.includes('-apissl=0'));
 });
 
 test('shutdown never sends system/stop to an API port owned by another process', async () => {
