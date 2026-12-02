@@ -63,6 +63,20 @@ test('configuration updates leave unchanged files byte-for-byte and replace repe
   assert.equal(fromKeyValues(updateKeyValues('', { apiuser: 'new' })).apiuser, 'new');
 });
 
+test('Interface API overrides preserve Core P2P TLS pilot settings', () => {
+  const peerConfig =
+    'p2ptls=1\np2ptlsrequired=1\np2ptlslocal=1\np2ptlsport=17888\n' +
+    'connect=localhost:17889\nconnect=localhost:17890\n';
+  const original = `${peerConfig}apiport=8080\n`;
+  const resolved = resolveEmbeddedCoreConnection(fromKeyValues(original), {
+    embeddedCoreApiPort: '18080',
+    generatedApiPassword: 'local-test-password',
+  });
+  const updated = updateKeyValues(original, resolved.conf);
+  assert.ok(updated.startsWith(peerConfig));
+  assert.equal(fromKeyValues(updated).apiport, '18080');
+});
+
 test('resolveApiPortSSL prefers Core apisslport over wallet apiportssl alias', () => {
   // Core only honors apisslport; apiportssl is a historical wallet-only alias.
   assert.equal(resolveApiPortSSL({ apisslport: '7099' }, '8443'), '7099');
