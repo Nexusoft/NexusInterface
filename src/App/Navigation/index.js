@@ -9,6 +9,7 @@ import { selectModuleUpdateCount } from 'selectors';
 
 import logoIcon from 'icons/logo.svg';
 import sendIcon from 'icons/send.svg';
+import swapIcon from 'icons/swap.svg';
 import transactionsIcon from 'icons/transaction.svg';
 import addressBookIcon from 'icons/address-book.svg';
 import settingsIcon from 'icons/settings.svg';
@@ -255,6 +256,7 @@ export default function Navigation({ expanded, onToggle, autoHide = false }) {
         <NavItem expanded={expanded} icon={addressBookIcon} to="/AddressBook">
           {__('Address Book')}
         </NavItem>
+        <NavItem expanded={expanded} icon={swapIcon} to="/DEX">{__('DEX')}</NavItem>
 
         <NavItem expanded={expanded} icon={transactionsIcon} to="/Transactions">
           {__('Transactions')}
@@ -308,6 +310,7 @@ export default function Navigation({ expanded, onToggle, autoHide = false }) {
         <NavItem icon={addressBookIcon} to="/AddressBook">
           {__('Address Book')}
         </NavItem>
+        <NavItem icon={swapIcon} to="/DEX">{__('DEX')}</NavItem>
 
         <NavItem icon={transactionsIcon} to="/Transactions">
           {__('Transactions')}

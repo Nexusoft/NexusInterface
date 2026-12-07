@@ -1,4 +1,6 @@
 import RegistryModalHeader from '../RegistryModalHeader';
+import { useEffect, useState } from 'react';
+import listAll from 'utils/listAll';
 import styled from '@emotion/styled';
 import { useTheme } from '@emotion/react';
 import { fade } from 'utils/color';
@@ -19,7 +21,16 @@ import TokenDetailsModal from './TokenDetailsModal';
 
 __ = __context('User.Tokens.SearchToken');
 
-const LookupModal = styled(ControlledModal)(({ theme }) => theme.modern && ({
+const LookupModal = styled(ControlledModal)(({ theme }) => ({
+  '.token-directory': { marginTop: 20 },
+  '.token-directory-select': { display: 'block', width: '100%', minWidth: 0, boxSizing: 'border-box', marginTop: 8, height: 44, padding: '8px 12px', border: `1px solid ${fade(theme.primary, 0.7)}`, borderRadius: 10, color: theme.foreground, background: theme.background, fontSize: 14, '&:focus-visible': { outline: `2px solid ${theme.primary}`, outlineOffset: 2 } },
+  '.token-dropdown': { minWidth: 0, maxWidth: '100%' },
+  '.token-label-prefix': { color: theme.mixer(0.55) },
+  '.token-dropdown summary': { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  '.token-dropdown summary::after': { content: '"▾"', flexShrink: 0 },
+  '.token-dropdown-options': { maxHeight: 'min(240px, 30vh)', overflowY: 'auto', overflowX: 'hidden', border: `1px solid ${fade(theme.primary, 0.7)}`, borderRadius: 8, marginTop: 4, background: theme.background },
+  '.token-dropdown-options button': { display: 'block', width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '10px 12px', border: 0, textAlign: 'left', color: theme.foreground, background: 'transparent', fontSize: 14, whiteSpace: 'normal', overflowWrap: 'anywhere', cursor: 'pointer', '&:hover, &:focus-visible': { background: fade(theme.primary, 0.85) } },
+} ), ({ theme }) => theme.modern && ({
   '.lookup-intro': { margin: '0 0 22px', fontSize: 13, lineHeight: 1.7, color: theme.mixer(0.7) },
   '.lookup-input': {
     minHeight: 48, borderRadius: 10,
@@ -45,6 +56,31 @@ const initialValues = {
 
 export default function SearchTokenModal() {
   const { modern } = useTheme();
+  const [tokens, setTokens] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setLoading(true); setFailed(false);
+    listAll('register/list/finance:token', { sort: 'created', order: 'asc' })
+      .then((records) => {
+        const unique = new Map();
+        for (const record of records) {
+          const address = String(record.token || record.address || '');
+          if (!address || address === '0') continue;
+          const name = String(record.ticker || record.token_name || record.name || '').trim();
+          const readableName = name.replace(/^local:/i, '');
+          if (!readableName || readableName === address || /^[1-9A-HJ-NP-Za-km-z]{40,}$/.test(readableName) ||
+              (readableName.length >= 16 && /^\d+(?:[xX]\d+)*$/.test(readableName))) continue;
+          unique.set(address, { address, name });
+        }
+        if (active) setTokens([...unique.values()].sort((a, b) => a.name.localeCompare(b.name) || a.address.localeCompare(b.address)));
+      })
+      .catch(() => { if (active) setFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [retry]);
   return (
     <LookupModal maxWidth={modern ? 560 : 600}>
       {(closeModal) => (
@@ -96,6 +132,24 @@ export default function SearchTokenModal() {
                 />
               </FormField>
               {modern && <p className="lookup-hint">{__('Use the full token name or register address.')}</p>}
+              <div className="token-directory">
+                <strong id="lookup-token-label">{__('Available Nexus tokens')}</strong>
+                {loading ? <p role="status">{__('Loading tokens...')}</p> : failed ? <div role="status">
+                  <p>{__('Unable to load the token list. You can still search by name or address.')}</p>
+                  <Button type="button" onClick={() => setRetry((value) => value + 1)}>{__('Retry')}</Button>
+                </div> : <Form.Spy subscription={{ values: true }}>{({ values }) => {
+                  const query = (values.searchValue || '').trim().toLowerCase();
+                  const visible = tokens.filter((token) => token.name.toLowerCase().includes(query) || token.address.toLowerCase().includes(query));
+                  return <details className="token-dropdown">
+                    <summary className="token-directory-select" aria-describedby="lookup-token-label">{visible.length ? __('Select a token') : query ? __('No matching tokens') : __('No tokens available')}</summary>
+                    {!!visible.length && <div className="token-dropdown-options">
+                      {visible.map((token) => <button type="button" key={token.address} title={token.address} onClick={() => {
+                        closeModal(); openModal(TokenDetailsModal, { tokenAddress: token.address });
+                      }}><span className="token-label-prefix">{__('Nexus token')}: </span>{token.name}</button>)}
+                    </div>}
+                  </details>;
+                }}</Form.Spy>}
+              </div>
               <div className={modern ? 'lookup-actions' : 'flex justify-end'}>
                 {modern && <Button skin="primary" type="button" onClick={closeModal}>{__('Cancel')}</Button>}
                 <Form.SubmitButton style={modern ? undefined : { marginTop: '2em' }} skin="primary">

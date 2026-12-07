@@ -30,6 +30,7 @@ import Wallets from './Wallets';
 import Staking from './Staking';
 import Registry from './Registry';
 import Modules from './Modules';
+import Dex from './Dex';
 import AppBackground from './AppBackground';
 import themeStyles from 'utils/themeStyles';
 
@@ -113,6 +114,7 @@ export default function App() {
                   <Route path="Settings/*" element={<Settings />} />
                   <Route path="Terminal/*" element={<Terminal />} />
                   <Route path="Wallets" element={<Wallets />} />
+                  <Route path="DEX" element={<Dex />} />
                   <Route path="User/Accounts" element={<Navigate to="/Wallets" replace />} />
                   <Route path="User/*" element={<UserPage />} />
                   <Route path="User/Staking" element={<Navigate to="/Staking" replace />} />
