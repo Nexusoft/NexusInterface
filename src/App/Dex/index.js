@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import GridTracers from 'components/GridTracers';
 import Button from 'components/Button';
 import NewAccountModal from 'components/NewAccountModal';
+import RequireLoggedIn from 'components/RequireLoggedIn';
 import { openModal } from 'lib/ui';
 import Panel from 'components/Panel';
 import Icon from 'components/Icon';
@@ -37,6 +38,10 @@ function DexFrame({ children }) {
 }
 
 export default function Dex() {
+  return <RequireLoggedIn><DexContent /></RequireLoggedIn>;
+}
+
+function DexContent() {
   const { modern } = useTheme();
   const session = useSelector(selectActiveSession);
   const genesis = useSelector((s) => s.user.status?.genesis);
@@ -285,7 +290,6 @@ export default function Dex() {
   return <DexFrame>
     {modern && <GridTracers />}
     <div className="dex-content">
-    {!signedIn && <p className="notice">{__('Sign in to your wallet to trade.')}</p>}
     {marketsError && <div className="notice" role="alert">{__('Unable to load all token pairs. Showing available pairs.')} {marketsError}</div>}
     {volumeError && <div className="notice" role="status">{__('Volume is unavailable for some pairs; those pairs appear last.')}</div>}
     {feedError && <div className="notice" role="alert">{feedError} {__('Displayed data may be out of date.')}</div>}
