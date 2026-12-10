@@ -1,5 +1,8 @@
 # Tritium Upgrade FAQs
 
+> Historical reference for the original Legacy-to-Tritium upgrade. These
+> answers describe that rollout, not current migration or installation steps.
+
 #### Where is Tritium?
 
 We are releasing the wallet one week before the new block activation to have a smooth network transition.

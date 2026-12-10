@@ -54,7 +54,7 @@ system/get/info
 
 ### Parameters:
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
 ### Results:
 
@@ -135,7 +135,7 @@ system/get/metrics
 
 ### Parameters:
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
 #### Return value JSON object:
 
@@ -250,11 +250,11 @@ system/list/peers
 
 ### Parameters:
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 ### Results:
 

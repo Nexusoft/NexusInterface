@@ -45,7 +45,7 @@ The following nouns are supported for this API command-set:
 
 The following commands are direct endpoints and thus do not support the above `verb` and `noun` structure available above.
 
-[`get/balances`](#get/balance)  
+[`get/balances`](#get/balances)\
 [`get/stakeinfo`](#get/stakeinfo)  
 [`set/stake`](#set/stake)  
 [`void/transaction`](#void/transaction)  
@@ -282,9 +282,9 @@ Retrieves information for a specified token address.
 
 `address` : Required to **identify** the register address of the account / trust / token. This is optional if the `name` is provided.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
 ### Results:
 
@@ -371,13 +371,13 @@ This lists all the token addresses for the logged in user.
 
 `session` : Required by **argument** `-multiuser=1` to be supplied to identify the user session. For single-user API mode the session should not be supplied.
 
-`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](/docs/API/QUERIES.md).
+`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](../QUERIES.MD).
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD).
+[`Operators`](../OPERATORS.MD).
 
 ### Results:
 
@@ -469,11 +469,11 @@ This lists all the token addresses for the logged in user.
 
 `address` : Required to **identify** the register address of the account / trust / token. This is optional if the `name` is provided.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD).
+[`Operators`](../OPERATORS.MD).
 
 ### Results:
 
@@ -585,11 +585,11 @@ List out all the transactions for the token address.
 
 - detail : genesis, nexthash, prevhash, pubkey and signature.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD).
+[`Operators`](../OPERATORS.MD).
 
 ### Results:
 
@@ -718,7 +718,7 @@ finance/get/balances
 
 `session` : Required by **argument** `-multiuser=1` to be supplied to identify the user session. For single-user API mode the session should not be supplied.
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
 ### Results:
 
@@ -784,7 +784,7 @@ finance/get/stakeinfo
 
 `session` : Required by **argument** `-multiuser=1` to be supplied to identify the user session. For single-user API mode the session should not be supplied.
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
 ### Results:
 

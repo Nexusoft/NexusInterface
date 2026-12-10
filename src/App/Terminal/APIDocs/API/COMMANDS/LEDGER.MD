@@ -71,9 +71,9 @@ ledger/get/block
 
 - `detail` : genesis, nexthash, prevhash, pubkey and signature.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD). 
+[`Filtering`](../FILTERING.MD).
 
 ### Results:
 
@@ -237,13 +237,13 @@ ledger/list/blocks
 
 - `detail` : genesis, nexthash, prevhash, pubkey and signature.
 
-`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](/docs/API/QUERIES.md).
+`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](../QUERIES.MD).
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 **NOTE :** 
 - Either the hash or the height needs to be supplied, but not both.
@@ -407,9 +407,9 @@ ledger/get/transaction
 
 - detail : genesis, nexthash, prevhash, pubkey and signature.  
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).  
+[`Filtering`](../FILTERING.MD).
 
 ### Returns:
 
@@ -521,13 +521,13 @@ ledger/get/transaction
 
 - detail : genesis, nexthash, prevhash, pubkey and signature.
 
-`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](/docs/API/QUERIES.md).
+`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](../QUERIES.MD).
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 
 ### Returns:
@@ -658,7 +658,7 @@ ledger/get/info
 
 ### Parameters:
 
-[`Filtering`](/docs/API/FILTERING.MD). 
+[`Filtering`](../FILTERING.MD).
 
 ### Returns:
 
@@ -801,7 +801,7 @@ ledger/get/metrics
 
 ### Parameters:
 
-[`Filtering`](/docs/API/FILTERING.MD). 
+[`Filtering`](../FILTERING.MD).
 
 ### Returns:
 

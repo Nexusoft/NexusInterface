@@ -77,26 +77,6 @@ const {
 } = NEXUS;
 ```
 
-List of included components:
-
-- [Arrow](../../src/shared/components/Arrow.js)
-- [AutoSuggest](../../src/shared/components/AutoSuggest.js)
-- [Button](../../src/shared/components/Button.js)
-- [Dropdown](../../src/shared/components/Dropdown.js)
-- [FieldSet](../../src/shared/components/FieldSet.js)
-- [FormField](../../src/shared/components/FormField.js)
-- [GlobalStyles](../../src/shared/components/GlobalStyles/index.js)
-- [Icon](../../src/shared/components/Icon.js)
-- [Modal](../../src/shared/components/Modal.js)
-- [Panel](../../src/shared/components/Panel.js)
-- [Select](../../src/shared/components/Select.js)
-- [Switch](../../src/shared/components/Switch.js)
-- [HorizontalTab](../../src/shared/components/HorizontalTab.js)
-- [VerticalTab](../../src/shared/components/VerticalTab.js)
-- [TextField](../../src/shared/components/TextField.js)
-- [ThemeController](../../src/shared/components/ThemeController.js)
-- [Tooltip](../../src/shared/components/Tooltip.js)
-
 ---
 
 ## `utilities`
@@ -372,7 +352,7 @@ NEXUS.utilities
 
 Saves an arbitrary data object (usually your module's state data) into the base wallet's memory so that it won't be lost when user navigates away from your module.
 
-Because all your module's code is embedded inside a [`<webview>` tag](./module-types.md#webview-tag), normally when user navigates away from your module page, the `<webview>` tag will be unmounted and all your module state will be lost. The next time user navigates back to your module, user will have to do everything from the beginning. Therefore you might want to save your module's state into the base wallet by interval or everytime when it's changed.
+Because all your module's code is embedded inside a [`<webview>` tag](./module-types.md#webview), normally when user navigates away from your module page, the `<webview>` tag will be unmounted and all your module state will be lost. The next time user navigates back to your module, user will have to do everything from the beginning. Therefore you might want to save your module's state into the base wallet by interval or everytime when it's changed.
 
 Using the `updateState` utility, the next time user navigates back to your module, the **last** data object that you've saved with `updateState` will be passed back to your module via [`onceInitialize` listener](#onceinitialize).
 
@@ -415,10 +395,9 @@ NEXUS.utilities.onceInitialize(listener);
 ```
 
 - `initialData`: object
-  - `initialData.theme`: object - See [`onThemeUpdated`](#onthemeupdated) for more details
-  - `initialData.settings`: object - See [`onSettingsUpdated`](#onsettingsupdatedd) for more details
-  - `initialData.coreInfo`: object - See [`onCoreInfoUpdated`](#oncoreinfoupdated) for more details
-  - `initialData.userStatus`: object - See [`onUserStatusUpdated](#onuserstatusupdated) for more details
+  - `initialData.theme`, `initialData.settings`, `initialData.coreInfo`, and
+    `initialData.userStatus`: objects - See [`onWalletDataUpdated`](#onwalletdataupdated)
+    for the corresponding wallet data fields.
   - `initialData.addressBook`: object - This local machines Address Book
   - `initialData.moduleState`: object - The last state object that your module has previously stored via [`updateState` function](#updatestate).
   - `initialData.storageData`: object - The last data object that your module has previously stored via [`updateStorage` function](#updatestorage).

@@ -257,11 +257,11 @@ This command only supports the `master` noun.
 
 `session` : Required by **argument** `-multiuser=1` to be supplied to identify the user profile. 
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 
 ### Results:
@@ -340,11 +340,11 @@ This command only supports the `master` noun.
 
 - `detail` : genesis, nexthash, prevhash, pubkey and signature.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 
 ### Results:

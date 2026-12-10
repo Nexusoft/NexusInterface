@@ -229,7 +229,7 @@ Retrieves an array of block data for a sequential range of blocks from a given h
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 **NOTE** : Either the hash or the height needs to be supplied, but not both.  

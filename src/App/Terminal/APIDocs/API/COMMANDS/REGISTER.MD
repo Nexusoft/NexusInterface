@@ -97,9 +97,9 @@ Retrieves information for a specified append register.
 
 `address` : Required to **identify** the register address of the account/trust/token. This is optional if the `name` is provided.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD). 
+[`Filtering`](../FILTERING.MD).
 
 
 -----------------------------------
@@ -156,13 +156,13 @@ Returns a list of all the append registers.
 
 ### Parameters:
 
-`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found here: [`Queries`](/docs/API/QUERIES.md)
+`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found here: [`Queries`](../QUERIES.MD)
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD). 
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 -----------------------------------
 
@@ -222,11 +222,11 @@ This will get the history and ownership of the specified append register.
 
 `address` : Required to **identify** the register address of the account/trust/token. This is optional if the `name` is provided.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 -----------------------------------
 
@@ -289,11 +289,11 @@ List out all the transactions for the specified append register.
 
 - `detail` : genesis, nexthash, prevhash, pubkey and signature.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 
 ## Register API with Query DSL

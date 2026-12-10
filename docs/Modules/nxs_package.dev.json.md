@@ -71,7 +71,8 @@ List every local file needed to run the development module, including the `entry
 - Type: `string`
 - Constraints: [internal file paths](./nxs_package.json.md#internal-file-paths)
 
-The development entry can differ from the production entry, but it must identify a local file included in `files`.
+The development entry can differ from the production entry, but it must
+identify a local file included in `files`. If omitted, use `index.html`.
 
 ### `icon`
 

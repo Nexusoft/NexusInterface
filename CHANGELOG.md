@@ -33,9 +33,9 @@ This prerelease is for continued testing, not a production release.
   locked balance on the next Trust transaction.
 - Show synchronization and, when supported by Core, stalled-minter status.
 
-# 3.2.0 (2025.XX.XX)
+# 3.2.0 (upstream development notes)
 
-[Release Link](https://github.com/Nexusoft/NexusInterface/releases/tag/v3.2.0)
+See the [upstream prerelease](https://github.com/Nexusoft/NexusInterface/releases/tag/v3.2.0-beta.3).
 
 #### Additions
 
@@ -820,8 +820,6 @@ First Release with Tritium
 - Fixed bug where `My Addresses` modal on the overview screen was un-scrollable
 
 # 0.9.0-alpha4 (2019.3.30)
-
-[Release Link](https://github.com/Nexusoft/NexusInterface/releases/tag/Release-0.9.0)
 
 #### Additions
 
