@@ -703,20 +703,19 @@ export async function stopEmbeddedCore() {
 
   try {
     const configuration = await getCoreConfiguration();
-    // Connect first, then verify ownership while this socket is already bound
-    // to the current listener. A replacement Core cannot receive this request.
+    // Verify both the listener and the connected socket before sending a stop.
     await callCoreRpcOnConnectedSocket({
       endpoint: 'system/stop',
       timeout: 5000,
       config: configuration,
-      assertConnection: async () => {
+      assertConnection: async (socket) => {
         const currentState = await getCoreProcessState(
           settings.coreDataDir,
           managedPid
         );
         if (
           currentState.managedPid !== managedPid ||
-          !(await isCoreApiOwnedByProcess(configuration, managedPid))
+          !(await isCoreApiOwnedByProcess(configuration, managedPid, socket))
         ) {
           throw new Error('Core API ownership changed before shutdown');
         }

@@ -40,7 +40,9 @@ changing API HTTPS. It does **not** disable P2P or require encrypted P2P.
 The Interface-to-Core API is separate: remote Core endpoints require HTTPS
 and certificate verification; literal loopback is allowed to use plaintext
 and does not verify TLS certificates. This loopback exception does not
-authenticate a process listening on the local port.
+authenticate a process listening on the local port. For managed shutdown,
+the Interface checks the ownership of both the listener and the connected
+socket before sending its stop request.
 
 Mining TLS has separate listeners and configuration. It is experimental and
 not yet ready for deployment. Until authenticated transports and peer

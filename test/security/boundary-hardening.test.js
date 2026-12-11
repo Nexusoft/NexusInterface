@@ -411,6 +411,33 @@ test('Core config read errors and invalidated writes never overwrite nexus.conf'
   assert.equal(fs.readdirSync(directory).filter((name) => name.endsWith('.tmp')).length, 0);
 });
 
+test('embedded Core configuration removes a BOM before the first peer TLS setting', async (t) => {
+  for (const [setting, overridePort] of [
+    ['ssl=1', false],
+    ['ssl=0', true],
+    ['p2pssl=0', false],
+  ]) {
+    const directory = temporaryDirectory(t);
+    const configPath = path.join(directory, 'nexus.conf');
+    const original = `\uFEFF${setting}\r\napiuser=existing\r\napipassword=existing-secret\r\n` +
+      'apissl=1\r\napiport=8080\r\napisslport=8443\r\nconnect=one\r\nconnect=two\r\n';
+    fs.writeFileSync(configPath, original);
+    const rpc = loadModule('src/main/coreRpc.js', {
+      './settings': { loadSettingsFromFile: () => ({
+        coreDataDir: directory,
+        ...(overridePort ? { embeddedCoreApiPort: '18080' } : {}),
+      }) },
+    });
+
+    const configuration = await rpc.getCoreConfiguration();
+    assert.ok(!configuration.legacyPeerTlsDefaults.includes(`-${setting.split('=')[0]}=1`));
+    const expected = overridePort
+      ? original.slice(1).replace('apiport=8080', 'apiport=18080')
+      : original.slice(1);
+    assert.equal(fs.readFileSync(configPath, 'utf8'), expected);
+  }
+});
+
 test('Core transport terminates truncated, slow and oversized responses and never retries debits', async (t) => {
   let count = 0;
   let received;

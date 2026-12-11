@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { EventEmitter, once } = require('node:events');
+const { spawn } = require('node:child_process');
 const http = require('node:http');
 const net = require('node:net');
 const { promisify } = require('node:util');
@@ -39,12 +40,18 @@ function coreFixture(options = {}) {
         return options.probe?.(probes) || { ok: false, error: 'API starting' };
       },
       callCoreRpcOnConnectedSocket: async ({ assertConnection }) => {
-        await assertConnection();
+        await assertConnection({ connected: true });
         rpcStops++;
+        if (options.stopError) throw options.stopError;
         running = false;
       },
     },
-    './coreApiOwnership': { isCoreApiOwnedByProcess: async () => options.apiOwned ?? false },
+    './coreApiOwnership': {
+      isCoreApiOwnedByProcess: async (...args) => {
+        options.onOwnershipCheck?.(...args);
+        return options.apiOwned ?? false;
+      },
+    },
     'electron-log': { info() {}, warn() {}, error() {} },
     fs: {
       constants: { X_OK: 1 },
@@ -157,17 +164,26 @@ test('shutdown never sends system/stop to an API port owned by another process',
 test('a connected Core shutdown RPC cannot switch to a replacement listener', async (t) => {
   let originalRequests = 0;
   let replacementRequests = 0;
-  const original = http.createServer((_request, response) => {
-    originalRequests++;
-    response.end(JSON.stringify({ result: true }));
+  let originalSocket;
+  const original = net.createServer((socket) => {
+    originalSocket = socket;
+    let request = '';
+    socket.on('data', (chunk) => {
+      request += chunk;
+      if (!request.includes('\r\n\r\n')) return;
+      originalRequests++;
+      const body = JSON.stringify({ result: true });
+      socket.end(`HTTP/1.1 200 OK\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r\n\r\n${body}`);
+    });
   });
   let replacement;
   const closeServer = (server) => new Promise((resolve) => {
     if (!server?.listening) return resolve();
     server.close(resolve);
-    server.closeAllConnections();
+    server.closeAllConnections?.();
   });
   t.after(async () => {
+    originalSocket?.destroy();
     await Promise.all([closeServer(original), closeServer(replacement)]);
   });
   original.listen(0, '127.0.0.1');
@@ -195,41 +211,186 @@ test('a connected Core shutdown RPC cannot switch to a replacement listener', as
   assert.equal(replacementRequests, 0);
 });
 
+test('a disconnected Core shutdown socket is not replaced by a new listener', async (t) => {
+  let replacementRequests = 0;
+  let originalSocket;
+  const original = http.createServer((_request, response) => response.end('{"result":true}'));
+  original.on('connection', (socket) => { originalSocket = socket; });
+  let replacement;
+  t.after(() => {
+    originalSocket?.destroy();
+    original.close();
+    replacement?.close();
+    replacement?.closeAllConnections();
+  });
+  original.listen(0, '127.0.0.1');
+  await once(original, 'listening');
+  const port = original.address().port;
+  const rpc = coreRpcFixture();
+  const connected = once(original, 'connection');
+  await assert.rejects(rpc.callCoreRpcOnConnectedSocket({
+    endpoint: 'system/stop',
+    config: { ...rpc.config, apiPort: String(port) },
+    timeout: 2000,
+    assertConnection: async () => {
+      const [socket] = await connected;
+      const closed = once(socket, 'close');
+      original.close();
+      socket.destroy();
+      await closed;
+      replacement = http.createServer((_request, response) => {
+        replacementRequests++;
+        response.end('{"result":true}');
+      });
+      replacement.listen(port, '127.0.0.1');
+      await once(replacement, 'listening');
+    },
+  }), (error) => error.code === 'CORE_OUTCOME_UNKNOWN');
+  assert.equal(replacementRequests, 0);
+});
+
+test('shutdown rejects a socket connected to a different process than the current listener', {
+  skip: process.platform !== 'linux',
+}, async (t) => {
+  const child = spawn(process.execPath, ['-e', `
+    const net = require('node:net');
+    const server = net.createServer((socket) => {
+      server.close();
+      process.send({ event: 'connected' });
+      socket.once('data', () => {
+        process.send({ event: 'request' });
+        socket.end('HTTP/1.1 200 OK\\r\\nContent-Length: 15\\r\\nConnection: close\\r\\n\\r\\n{"result":true}');
+      });
+    });
+    server.listen(0, '127.0.0.1', () => process.send({ port: server.address().port }));
+  `], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  let requests = 0;
+  child.on('message', (message) => { if (message.event === 'request') requests++; });
+  let replacement;
+  t.after(() => {
+    replacement?.close();
+    child.kill();
+  });
+  const [{ port }] = await once(child, 'message');
+  const connected = once(child, 'message');
+  const config = { ...configuration, apiPort: String(port) };
+  const rpc = coreRpcFixture();
+  await assert.rejects(rpc.callCoreRpcOnConnectedSocket({
+    endpoint: 'system/stop',
+    config,
+    timeout: 2000,
+    assertConnection: async (socket) => {
+      await connected;
+      replacement = net.createServer();
+      replacement.listen(port, '127.0.0.1');
+      await once(replacement, 'listening');
+      if (!(await isCoreApiOwnedByProcess(config, process.pid, socket))) {
+        throw new Error('Core API ownership changed before shutdown');
+      }
+    },
+  }), /Core API ownership changed/);
+  assert.equal(requests, 0);
+});
+
+test('shutdown sends its RPC when the connected socket belongs to the managed process', {
+  skip: process.platform !== 'linux',
+}, async (t) => {
+  let requests = 0;
+  const server = http.createServer((_request, response) => {
+    requests++;
+    response.end('{"result":true}');
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const config = { ...configuration, apiPort: String(server.address().port) };
+  const rpc = coreRpcFixture();
+  const result = await rpc.callCoreRpcOnConnectedSocket({
+    endpoint: 'system/stop',
+    config,
+    timeout: 2000,
+    assertConnection: async (socket) => {
+      if (!(await isCoreApiOwnedByProcess(config, process.pid, socket))) {
+        throw new Error('Core API ownership changed before shutdown');
+      }
+    },
+  });
+  assert.equal(result, true);
+  assert.equal(requests, 1);
+});
+
+test('shutdown falls back to signaling the managed Core when its API socket fails', async () => {
+  const fixture = coreFixture({ apiOwned: true, stopError: new Error('socket hang up') });
+  assert.equal((await fixture.core.stopEmbeddedCore()).stopped, true);
+  assert.equal(fixture.counts().rpcStops, 1);
+  assert.deepEqual(fixture.signals, [[1234, 'SIGTERM']]);
+});
+
 test('shutdown preserves the normal graceful API stop when port ownership is confirmed', async () => {
-  const fixture = coreFixture({ apiOwned: true });
+  let checkedSocket;
+  const fixture = coreFixture({
+    apiOwned: true,
+    onOwnershipCheck: (_configuration, _pid, socket) => { checkedSocket = socket; },
+  });
   assert.equal((await fixture.core.stopEmbeddedCore()).reason, 'graceful');
   assert.equal(fixture.counts().rpcStops, 1);
+  assert.deepEqual(checkedSocket, { connected: true });
   assert.deepEqual(fixture.signals, []);
 });
 
-test('Linux API ownership matches live listener socket inodes to the selected PID', {
+test('Linux API ownership matches live listener and connected socket inodes to the selected PID', {
   skip: process.platform !== 'linux',
 }, async (t) => {
   const server = net.createServer();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const accepted = once(server, 'connection');
+  const socket = net.connect(server.address().port, '127.0.0.1');
+  const connected = once(socket, 'connect');
+  const [serverSocket] = await accepted;
+  await connected;
+  t.after(() => {
+    socket.destroy();
+    serverSocket.destroy();
+    return new Promise((resolve) => server.close(resolve));
+  });
   const config = { ...configuration, apiPort: String(server.address().port) };
-  assert.equal(await isCoreApiOwnedByProcess(config, process.pid), true);
-  assert.equal(await isCoreApiOwnedByProcess(config, process.ppid), false);
-  assert.equal(await isCoreApiOwnedByProcess({ ...config, ip: '192.0.2.1' }, process.pid), false);
+  assert.equal(await isCoreApiOwnedByProcess(config, process.pid, socket), true);
+  assert.equal(await isCoreApiOwnedByProcess(config, process.ppid, socket), false);
+  assert.equal(await isCoreApiOwnedByProcess(config, process.pid), false);
+  assert.equal(await isCoreApiOwnedByProcess({ ...config, ip: '192.0.2.1' }, process.pid, socket), false);
 });
 
 for (const platform of ['darwin', 'win32']) {
-  test(`${platform} API ownership rejects another Core on the configured port`, async () => {
-    let owner = 4321;
+  test(`${platform} API ownership requires both listener and connected socket`, async () => {
+    let listenerOwner = 4321;
+    let socketOwner = 4321;
+    const socket = {
+      localAddress: '127.0.0.1', localPort: 45678,
+      remoteAddress: '127.0.0.1', remotePort: 8080, destroyed: false,
+    };
     const execute = () => {};
-    execute[promisify.custom] = async () => ({
+    execute[promisify.custom] = async (_file, args) => ({
       stdout: platform === 'darwin'
-        ? `p${owner}\nf5\nn127.0.0.1:8080\n`
-        : JSON.stringify([{ LocalAddress: '127.0.0.1', OwningProcess: owner }]),
+        ? args.includes('-sTCP:LISTEN')
+          ? `p${listenerOwner}\nf5\nn127.0.0.1:8080\n`
+          : `p${socketOwner}\nf6\nn127.0.0.1:8080->127.0.0.1:45678\n`
+        : JSON.stringify([
+          { ConnectionState: 'Listen', LocalAddress: '127.0.0.1', OwningProcess: listenerOwner },
+          {
+            ConnectionState: 'Established', LocalAddress: '127.0.0.1',
+            RemoteAddress: '127.0.0.1', RemotePort: 45678, OwningProcess: socketOwner,
+          },
+        ]),
     });
     const policy = loadModule('src/main/coreApiOwnership.js', {
       child_process: { execFile: execute },
     }, { process: { platform, env: {} } });
-    assert.equal(await policy.isCoreApiOwnedByProcess(configuration, 1234), false);
-    owner = 1234;
-    assert.equal(await policy.isCoreApiOwnedByProcess(configuration, 1234), true);
+    assert.equal(await policy.isCoreApiOwnedByProcess(configuration, 1234, socket), false);
+    listenerOwner = 1234;
+    assert.equal(await policy.isCoreApiOwnedByProcess(configuration, 1234, socket), false);
+    socketOwner = 1234;
+    assert.equal(await policy.isCoreApiOwnedByProcess(configuration, 1234, socket), true);
   });
 }
 

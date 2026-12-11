@@ -40,6 +40,9 @@ const embeddedConfigOwner = createConfigOwner(
     }
     assertCurrent();
 
+    // The bundled Core treats a UTF-8 BOM as part of the first config key.
+    const hadBom = contents.startsWith('\uFEFF');
+    if (hadBom) contents = contents.slice(1);
     const config = fromKeyValues(contents);
     const resolved = resolveEmbeddedCoreConnection(config, {
       embeddedCoreUseNonSSL: settings.embeddedCoreUseNonSSL,
@@ -48,7 +51,7 @@ const embeddedConfigOwner = createConfigOwner(
       generatedApiPassword: crypto.randomBytes(32).toString('hex'),
     });
 
-    if (resolved.changed) {
+    if (resolved.changed || hadBom) {
       const temporaryPath = `${configPath}.${crypto
         .randomBytes(16)
         .toString('hex')}.tmp`;
@@ -388,7 +391,7 @@ export async function callCoreRpcOnConnectedSocket({
 }) {
   const socket = await connectCoreApi(config, timeout);
   try {
-    await assertConnection();
+    await assertConnection(socket);
     return await requestCore({
       method: 'POST',
       endpoint,
