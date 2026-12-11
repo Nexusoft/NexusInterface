@@ -36,14 +36,25 @@ The version of your module.
 
 ### `targetWalletVersion`
 
-- Optional (recommended)
+- Required unless a nonempty `specVersion` is supplied (recommended)
 - Type: `string`
 - Constraints: must be a valid [semver](https://semver.org/) version
 
 The Nexus Wallet version that your module was built and tested on.
 
-If omitted or below the wallet's supported baseline, the wallet marks the
-module as potentially incompatible.
+If omitted (with a nonempty `specVersion`) or below the wallet's supported
+baseline, the wallet marks the module as potentially incompatible. Omitting
+both fields, or supplying an empty `specVersion` without `targetWalletVersion`,
+causes manifest validation to fail.
+
+### `specVersion`
+
+- Required if `targetWalletVersion` is omitted; otherwise optional
+- Type: `string`
+- Constraints: must be nonempty when used instead of `targetWalletVersion`
+
+This legacy field satisfies the manifest's version-field requirement, but does
+not prevent the missing-`targetWalletVersion` incompatibility warning.
 
 ### `type`
 

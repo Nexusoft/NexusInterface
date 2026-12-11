@@ -3,6 +3,7 @@
 ## Using the wallet
 
 - [Release notes](../CHANGELOG.md)
+- [Node configuration and mining](../README.md#node-configuration-and-mining)
 - [Connection diagnostics](../README.md#connection-diagnostics)
 - [Linux installation and Debian packaging](Linux-FAQ.md)
 - [Custom themes](Themes.md)
