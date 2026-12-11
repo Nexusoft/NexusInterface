@@ -584,14 +584,15 @@ function buildConfiguredCoreParams(settings, configuration) {
   // conf, and defaults the SSL API port to 8443 unless apisslport is set —
   // both of which leave the GUI stuck on "Connecting to Nexus Core..." while
   // P2P still works.
+  // Keep historical defaults only when the operator did not configure the
+  // flags in nexus.conf. They are not evidence of negotiated peer TLS.
   const params = [
     '-daemon',
     '-server',
     '-fastsync',
     '-noterminateauth',
-    '-ssl=1',
+    ...configuration.legacyPeerTlsDefaults,
     `-apissl=${apiSSL ? '1' : '0'}`,
-    '-p2pssl=1',
     `-datadir=${settings.coreDataDir}`,
     `-apisslport=${configuration.apiPortSSL}`,
     `-apiport=${configuration.apiPort}`,
@@ -702,20 +703,19 @@ export async function stopEmbeddedCore() {
 
   try {
     const configuration = await getCoreConfiguration();
-    // Connect first, then verify ownership while this socket is already bound
-    // to the current listener. A replacement Core cannot receive this request.
+    // Verify both the listener and the connected socket before sending a stop.
     await callCoreRpcOnConnectedSocket({
       endpoint: 'system/stop',
       timeout: 5000,
       config: configuration,
-      assertConnection: async () => {
+      assertConnection: async (socket) => {
         const currentState = await getCoreProcessState(
           settings.coreDataDir,
           managedPid
         );
         if (
           currentState.managedPid !== managedPid ||
-          !(await isCoreApiOwnedByProcess(configuration, managedPid))
+          !(await isCoreApiOwnedByProcess(configuration, managedPid, socket))
         ) {
           throw new Error('Core API ownership changed before shutdown');
         }
