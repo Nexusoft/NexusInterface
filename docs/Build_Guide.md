@@ -1,44 +1,40 @@
 # Build Guide
 
-- [Wallet][1]
-- [Core][2]
+- [Wallet](#wallet)
+- [Core](#core)
 
 ## Wallet
 
-### Step 1
+### Requirements
 
-Install the following
+- Node.js 22.12.0 or newer
+- npm 10.9.0 or newer
 
-- Code editor of choice (VSCode)
-- Node.js (min v22.12.0)
-- NPM (min v10.9.0)
+### Development
 
-### Step 2
+From the root of your checkout:
 
-Clone Repo into a empty folder and open that folder in your editor
+```bash
+npm ci
+npm run dev
+```
 
-### Step 3
+`npm ci` uses the committed `package-lock.json` and fails if it is out of sync
+with `package.json`. Use `npm install` when intentionally changing dependencies.
 
-Run the command `npm install`
+### Local production builds
 
-For a reproducible install that exactly matches the committed `package-lock.json`
-(recommended for release builds and CI), run `npm ci` instead. `npm ci` will fail
-fast if the lockfile is out of sync rather than silently resolving newer
-transitive dependencies, which has caused build breaks in `electron-builder` in
-the past.
+Run `npm run build` to generate production bundles without creating installers.
+Run one of the following on the matching operating system to build and
+package locally without publishing. Use x64 to match the bundled Core binaries.
 
-### Step 4 (Development)
+- Linux: `npm run package-linux -- --x64 --publish never` (`.deb`, AppImage, and snap)
+- macOS: `npm run package-mac -- --x64 --publish never` (`.dmg` and `.zip`)
+- Windows: `npm run package-win -- --publish never` (x64 NSIS installer)
 
-Run command `npm run dev`
-
-### Step 4 (Production)
-
-Run command `npm run package-platform*`
-
-- replace `platform` with your desired platform
-  Platforms: `win`, `darwin`(macOS), `linux`
-  This will build the project and place the build in the `release` folder. The file format will depend on the provided formats in the `package.json`
-- macOS should use `npm run package-mac`; this repository sets `mac.identity` to `null`, so notarization is skipped unless you override the signing configuration.
+The installers are written to `release/`. The `npm run package` script is a
+separate release helper that rewrites package metadata; use the platform
+scripts above or the release workflow for unmodified local package inputs.
 
 ### Release candidates
 
@@ -61,13 +57,16 @@ The packaged updater for this fork points at
 The metadata and every file it references must be uploaded together before
 publishing a release.
 
-### FAQ
+## Core
 
-- If you compile a replacement Nexus core daemon and otherwise keep the upstream NexusInterface unchanged, replace the bundled core binary in `assets/<platform>/cores/` before packaging:
+The wallet starts whichever bundled Core binary matches the current platform
+and architecture. It does not require building Core separately.
+
+- To package a replacement Nexus Core binary, place it at the matching path
+  before building the installer:
   - Linux x64: `assets/linux/cores/nexus-linux-x64`
   - macOS x64: `assets/darwin/cores/nexus-darwin-x64`
   - Windows x64: `assets/win32/cores/nexus-win32-x64.exe`
-- The wallet starts whichever bundled binary matches the current platform and architecture.
 - The embedded x64 cores are based on LLL-TAO NODE5 5.1.7-rc6 build 4,
   revision `9ac000957b34151f77a3cc12be80ea2ad77bbd90`. The macOS core
   targets 10.13 or later. Older macOS releases have not been verified.
@@ -75,36 +74,10 @@ publishing a release.
   Windows legacy wallets before rollout: the embedded Windows build uses
   Berkeley DB 5.3, and compatibility with data created by other Berkeley DB
   major versions has not been verified.
-- Embedded core dependency licenses and source locations are packaged under
-  `assets/misc/licenses/`. The `Build embedded ... core` workflows produce
+- [Embedded Core dependency licenses and source locations](../assets/misc/licenses/embedded-cores.txt)
+  are packaged with the wallet. The `Build embedded ... core` workflows produce
   candidate binaries; replace the assets only after platform validation.
 
-## Cores
-
-https://github.com/Nexusoft/LLL-TAO
-
-### Step 1
-
-Git Clone repo into a empty folder and open in your favorite code editor.
-
-### Step 2 (Windows)
-
-Install mksys
-Open mksys and cd into the repo
-
-### Step 3
-
-run `make clean`
-
-### Step 4
-
-run `make -f makefile.cli`
-optional params are
-`-j 8` Jobs, will make it compile faster, replace 8 with desired job amount
-`verbose=1` What level of logs to produce, accepts 0 to 5
-`STATIC=1` Will compile dependencies
-
-### FAQ
-
-[1]: #wallet
-[2]: #core
+For a standalone build, use the [LLL-TAO build guides](https://github.com/NamecoinGithub/LLL-TAO/tree/NODE5/docs/build).
+For the wallet's bundled Core build inputs, consult the embedded-Core
+[workflows](../.github/workflows) and the pinned source revision in the notices.

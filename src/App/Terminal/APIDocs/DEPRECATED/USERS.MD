@@ -452,7 +452,7 @@ This will list off all of the assets owned by a signature chain.
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 ### Return value JSON object:
@@ -526,7 +526,7 @@ This will list off all of the token accounts belonging to a particular signature
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 
@@ -609,7 +609,7 @@ This will list all invoices issued or received by the signature chain.
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 ### Return value JSON object:
@@ -708,7 +708,7 @@ This will list off all of the supply chain items (append registers) owned by a s
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 ### Return value JSON object:
@@ -765,7 +765,7 @@ This will list off all of the names owned by the signature chain.  For privacy r
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 
@@ -822,7 +822,7 @@ This will list off all of the namespaces owned by the signature chain.
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 
@@ -881,7 +881,7 @@ This will list off all of the transactions sent to a particular genesis or usern
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 ### Return value JSON object:
@@ -1021,7 +1021,7 @@ This will list off all of the tokens that were created by a particular signature
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 
@@ -1108,7 +1108,7 @@ This will list off all of the transactions for the requested signature chain gen
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 

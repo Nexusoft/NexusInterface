@@ -17,9 +17,9 @@ The **mIt agent** is a specialized custom agent designed to maintain the quality
 ### 1. Link Verification
 The mIt agent verifies all types of links found in markdown documentation:
 
-- **Internal relative links** - Links to other markdown files or source files within the repository (e.g., `[Guide](./docs/README.md)`)
+- **Internal relative links** - Links to other Markdown files or source files within the repository (e.g., the [documentation index](../../docs/README.md))
 - **External URLs** - HTTP/HTTPS links to external resources (e.g., GitHub, npm, Electron docs)
-- **Anchor links** - Links to specific headings within documents (e.g., `[Section](#heading-name)`)
+- **Anchor links** - Links to specific headings within documents (e.g., [Documentation Structure](#documentation-structure))
 - **Reference-style links** - Numbered references used in auto-generated documentation
 - **Email links** - Contact addresses in documentation
 
@@ -47,18 +47,19 @@ The Nexus Wallet Interface repository contains extensive documentation:
 - [`README.md`](../../README.md) - Main project overview and getting started guide
 - [`CONTRIBUTING.md`](../../CONTRIBUTING.md) - Contribution guidelines
 - [`CHANGELOG.md`](../../CHANGELOG.md) - Version history and release notes
-- [`docs/Documentation.md`](../../docs/Documentation.md) - Auto-generated API reference (588+ links)
+- [`docs/README.md`](../../docs/README.md) - Documentation index, including historical references
 
 ### Module Development Documentation
 The [`docs/Modules/`](../../docs/Modules/) directory contains comprehensive guides for third-party module development:
 
 - [`README.md`](../../docs/Modules/README.md) - Main developer's guide to Nexus Wallet Modules
-- [`module-types.md`](../../docs/Modules/module-types.md) - Types of modules (standard and advanced)
-- [`communication.md`](../../docs/Modules/communication.md) - Inter-module communication patterns
+- [`module-types.md`](../../docs/Modules/module-types.md) - App module layout and entry points
+- [`communication.md`](../../docs/Modules/communication.md) - Module-to-wallet communication
 - [`module-icon.md`](../../docs/Modules/module-icon.md) - Module icon specifications
 - [`auto-update.md`](../../docs/Modules/auto-update.md) - Module auto-update mechanisms
 - [`module-security.md`](../../docs/Modules/module-security.md) - Security considerations and verification
-- [`nexus-global-variable.md`](../../docs/Modules/nexus-global-variable.md) - Global API reference
+- [`nexus-v2-migration.md`](../../docs/Modules/nexus-v2-migration.md) - Current module API and migration guidance
+- [`nexus-global-variable.md`](../../docs/Modules/nexus-global-variable.md) - Historical v1 API reference
 - [`nxs_package.json.md`](../../docs/Modules/nxs_package.json.md) - Package configuration
 - [`nxs_package.dev.json.md`](../../docs/Modules/nxs_package.dev.json.md) - Development configuration
 - [`repo_info.json.md`](../../docs/Modules/repo_info.json.md) - Repository metadata
@@ -223,21 +224,21 @@ graph TD
 [123]: https://developer.mozilla.org/en-US/docs/Web/API/Something
 ```
 
-## Integration with Repository Workflows
+## Repository checks
 
-The mIt agent integrates with:
-
-- **Pre-commit hooks** - Automated link checking before commits
-- **CI/CD pipelines** - Documentation validation in pull requests
-- **Documentation generation** - Validates output from `UpdateDocumentation.sh`
-- **Module verification** - Ensures module documentation meets standards
+- Check the preserved generated Markdown and HTML snapshots separately from
+  current guides; their anchors and asset paths follow different rules.
+- Check Terminal API Markdown in GitHub and in the wallet viewer. Cross-topic
+  links work on GitHub, but the viewer only follows same-topic anchors.
+- Report checked paths and any rendering or network limitations. This
+  repository does not run an automated documentation validation workflow.
 
 ## External Resources
 
 - [GitHub Custom Agents Documentation](https://gh.io/customagents/config)
 - [Mermaid Documentation](https://mermaid.js.org/)
 - [GitHub Flavored Markdown Spec](https://github.github.com/gfm/)
-- [Nexus Wallet Repository](https://github.com/Nexusoft/NexusInterface)
+- [Upstream Nexus Wallet repository](https://github.com/Nexusoft/NexusInterface)
 
 ## Maintenance Notes
 

@@ -1176,8 +1176,8 @@ test('Build Guide documents the package engines Node/npm floor', () => {
   const buildGuide = read('docs', 'Build_Guide.md');
   const packageJson = JSON.parse(read('package.json'));
 
-  assert.match(buildGuide, /Node\.js \(min v22\.12\.0\)/);
-  assert.match(buildGuide, /NPM \(min v10\.9\.0\)/);
+  assert.match(buildGuide, /Node\.js 22\.12\.0 or newer/);
+  assert.match(buildGuide, /npm 10\.9\.0 or newer/);
   assert.equal(packageJson.engines.node, '>=22.12.0');
   assert.equal(packageJson.engines.npm, '>=10.9.0');
   assert.doesNotMatch(buildGuide, /min v16\.x/);

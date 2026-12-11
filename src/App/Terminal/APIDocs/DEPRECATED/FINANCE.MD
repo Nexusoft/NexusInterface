@@ -334,7 +334,7 @@ This will list off all of the NXS accounts belonging to the currently logged in 
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 ### Return value JSON object:
 ```
@@ -432,7 +432,7 @@ This will list off all of the transactions related to a given account. You DO NO
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 
@@ -775,7 +775,7 @@ This will retrieve a summary of balance information across all accounts for each
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 ### Return value JSON object:
 ```
@@ -842,7 +842,7 @@ This will list all known trust accounts
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 ### Return value JSON object:

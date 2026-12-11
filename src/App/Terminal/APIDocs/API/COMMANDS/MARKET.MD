@@ -129,13 +129,13 @@ This command supports all the nouns.
 
 `market` : Required to **identify** the market token pair.
 
-`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](/docs/API/QUERIES.md).
+`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](../QUERIES.MD).
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 ### Results:
 
@@ -332,11 +332,11 @@ This command supports all the nouns.
 
 `market` : Required to **identify** the market token pair.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 
 ### Results:

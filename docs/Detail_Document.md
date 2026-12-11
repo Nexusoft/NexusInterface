@@ -1,5 +1,9 @@
 # Detail Document: Core Binary and Electron IPC Hardening
 
+> Historical branch notes for PRs #15–17. For current packaging instructions,
+> see the [build guide](Build_Guide.md); security changes after those PRs are
+> covered in the [security release summary](security/NEXUS_INTERFACE_SECURITY_RELEASE_SUMMARY.md).
+
 ## Purpose
 
 This document records the detail-level scope for the branch after updating from the recent `Merging` branch PR merges:

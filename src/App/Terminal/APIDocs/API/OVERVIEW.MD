@@ -4,20 +4,27 @@
 Nexus provides several APIs to allow users and developers to easily interact with the functionality of the Nexus software stack. Each API is a logically grouped collection of methods that either interact with a specific part of the stack (e.g. ledger, registers), by functional area (accounts, assets, tokens), or by industry specific use case (supply, music).
 
 
-## `Protocol`
-The API server uses the `HTTP` protocol and supports both **`GET`** and **`POST`** request methods.  
+## Wallet Terminal
 
-The API's use **`JSON`** (JavaScript Object Notation) as their primary data transport mechanism for both input and output.  However the API server also supports URL encoded requests (**`application/x-www-form-urlencoded`**).   
+The Terminal uses the Core connection configured in **Settings → Core**.
+Developer mode must be enabled at startup to run console commands. In URL
+syntax, enter a relative Core API path, such as `ledger/get/block`, not a full
+URL. The wallet limits the namespaces available to console calls; see the
+[Core RPC policy](../../../../../docs/security/core-rpc-endpoint-registry.md#terminal--console-exception-core-rpccall-by-url).
 
-## `Port`
-By default the API server runs on port 8080. This can be changed by setting `apiport=xxxx` in your nexus.conf or starting your daemon with the `-apiport=xxxx` parameter.
+## Protocol for direct Core clients
 
-## `Security`
-The Nexus API uses the `HTTP Basic` authentication scheme.  This requires the caller to set an `Authorization` HTTP header with the value `Basic <credentials>` with the `<credendtials>` portion set to `apiuser:apipassword` and `base64` encoded. On the API server side the authentication is configured by adding `apiuser=<username>` and `apipassword=<password>` to the nexus.conf.   
-**NOTE**:  If you wish to disable authentication entirely, you can do so by setting `apiauth=0` in your nexus.conf
+The Core API supports HTTP(S) `GET` and `POST` requests. It uses JSON for
+requests and responses and also supports `application/x-www-form-urlencoded`
+requests. Use the protocol and API port configured for that Core. The
+wallet-managed embedded Core uses HTTPS by default.
 
+## Authentication for direct Core clients
 
-The authentication mechanism is complemented by the implementation of `SSL` encryption (`HTTPS`).  By default the API server is started with SSL disabled.  To enable it, please add `apissl=1` to your nexus.conf   
+Core uses HTTP Basic authentication with `apiuser` and `apipassword` from its
+configuration. Send `Authorization: Basic <credentials>`, where `credentials`
+is the Base64-encoded `apiuser:apipassword` string. Base64 is not encryption;
+use HTTPS when accessing Core over a network.
 
 
 ## `Multi-user Sessions`
@@ -29,12 +36,13 @@ Each API endpoint can be invoked through the following semantics:
 
 **`<api>/<verb>/<noun>`**
 
-e.g.
+For example:
+
 ```
-http://127.0.0.1:8080/ledger/get/block
+ledger/get/block
 ```
 
-**NOTE**:  URI's are always in lowercase.
+Use lowercase endpoint paths.
 
 
 -----------------------------------

@@ -25,7 +25,7 @@ The following methods are currently supported by this API
 [`list/requests`](#listrequests)   
 [`list/connections`](#listconnections)  
 [`get/connection`](#getconnection)  
-[`accept/connection`](acceptconnection)   
+[`accept/connection`](#acceptconnection)\
 [`ignore/connection`](#ignoreconnection)   
 [`terminate/connection`](#terminateconnection)   
 [`send/message`](#sendmessage)   
@@ -98,7 +98,7 @@ Returns an array of all pending connection requests, either outgoing (you have m
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 ### Return value JSON object:
@@ -153,7 +153,7 @@ Returns a list of all active P2P connections for the logged in user.
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 ### Return value JSON object:
 ```    

@@ -161,9 +161,9 @@ Get asset for register type raw.
 
 `address` : Required to **identify** the register address of the asset. This is optional if the `name` is provided.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD). 
+[`Filtering`](../FILTERING.MD).
 
 ### Results:
 
@@ -239,13 +239,13 @@ Lists all assets for all supported register types.
 
 `session` : Required by **argument** `-multiuser=1` to be supplied to identify the user session. For single-user API mode the session should not be supplied.
 
-`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](/docs/API/QUERIES.md).
+`where` : An array of clauses to **filter** the JSON results. More information on filtering the results from /list/xxx API methods can be found at [`Queries`](../QUERIES.MD).
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 ### Results:
 
@@ -519,11 +519,11 @@ This command supports the `asset`,  `raw`, `readonly` and `any` nouns.
 
 `address` : Required to **identify** the register address of the asset. This is optional if the `name` is provided.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 ### Results:
 
@@ -602,11 +602,11 @@ This command supports all nouns.
 
 - `detail` : All in summary + genesis, nexthash, prevhash, pubkey and signature.
 
-[`Sorting`](//docs/API/SORTING.MD).
+[`Sorting`](../SORTING.MD).
 
-[`Filtering`](/docs/API/FILTERING.MD).
+[`Filtering`](../FILTERING.MD).
 
-[`Operators`](//docs/API/OPERATORS.MD). 
+[`Operators`](../OPERATORS.MD).
 
 
 ### Results:
