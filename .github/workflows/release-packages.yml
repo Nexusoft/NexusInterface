@@ -27,18 +27,32 @@ jobs:
             runner: ubuntu-latest
             target: --linux deb AppImage snap
             metadata: beta-linux.yml
+            core: assets/linux/cores/nexus-linux-x64
+            noise: --noise
           - platform: mac
             runner: macos-15-intel
             target: --mac dmg zip
             metadata: beta-mac.yml
+            core: assets/darwin/cores/nexus-darwin-x64
           - platform: win
             runner: windows-latest
             target: --win nsis
             metadata: beta.yml
+            core: assets/win32/cores/nexus-win32-x64.exe
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v4.2.2
+      - name: Check out embedded Core smoke test
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: NamecoinGithub/LLL-TAO
+          ref: c9213a614d5ca3cf6cdea57e2e8cec406d4497bb
+          path: core-source
+          persist-credentials: false
+      - name: Smoke test embedded Core
+        shell: bash
+        run: python core-source/scripts/check-node-release.py "${{ matrix.core }}" '5.1.7-rc6 build 6' ${{ matrix.noise }}
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22.12.0

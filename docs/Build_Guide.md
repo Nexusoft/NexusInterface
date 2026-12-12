@@ -44,7 +44,9 @@ Download all three `nexus-interface-*-x64` artifacts to obtain the installers,
 update metadata, blockmaps and per-platform SHA-256 files. The workflow never
 publishes a GitHub release; review and upload those files to a draft release.
 Its verification checks the packaged core, notices, update destination and
-update metadata against the built files.
+update metadata against the built files, and runs the pinned Core source's
+startup/version smoke test on each platform. When updating the embedded Core,
+update the smoke-test source revision and expected version in the workflow.
 
 The default macOS build is unsigned and unnotarized; Gatekeeper may block it,
 and macOS automatic updates require a signed application. Windows builds are
@@ -67,9 +69,13 @@ and architecture. It does not require building Core separately.
   - Linux x64: `assets/linux/cores/nexus-linux-x64`
   - macOS x64: `assets/darwin/cores/nexus-darwin-x64`
   - Windows x64: `assets/win32/cores/nexus-win32-x64.exe`
-- The embedded x64 cores are based on LLL-TAO NODE5 5.1.7-rc6 build 4,
-  revision `9ac000957b34151f77a3cc12be80ea2ad77bbd90`. The macOS core
+- The embedded x64 cores are based on LLL-TAO NODE5 5.1.7-rc6 build 6,
+  revision `c9213a614d5ca3cf6cdea57e2e8cec406d4497bb`. The macOS core
   targets 10.13 or later. Older macOS releases have not been verified.
+- The Linux x64 core includes experimental mining Noise support; enable it with
+  `mining=1` and `miningnoise=1` in the Core configuration and use a compatible
+  miner. This disables plaintext mining on the mining ports. The macOS and
+  Windows embedded cores do not include Noise support.
 - Back up wallet and core data before upgrading. In particular, test existing
   Windows legacy wallets before rollout: the embedded Windows build uses
   Berkeley DB 5.3, and compatibility with data created by other Berkeley DB

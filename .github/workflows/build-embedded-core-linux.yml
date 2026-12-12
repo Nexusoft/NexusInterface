@@ -6,7 +6,7 @@ on:
       core_ref:
         description: LLL-TAO commit to build
         required: true
-        default: 9ac000957b34151f77a3cc12be80ea2ad77bbd90
+        default: c9213a614d5ca3cf6cdea57e2e8cec406d4497bb
 
 permissions:
   contents: read
@@ -24,11 +24,23 @@ jobs:
           repository: NamecoinGithub/LLL-TAO
           ref: ${{ inputs.core_ref }}
           path: core-source
+      - name: Install Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
       - name: Build core
         run: |
+          toolchain="$(dirname "$(dirname "$(rustup which --toolchain 1.100.1 rustc)")")"
+          mkdir -p .cargo-home
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work/core-source \
+            -v "$toolchain:/opt/rust-toolchain:ro" \
             quay.io/pypa/manylinux2014_x86_64@sha256:62eeff30ef134a85ec0f97109e008a319b0315ca5e8a6d754ee771556c02622a \
             bash /work/.github/build-embedded-core-linux.sh
+          sudo chown -R "$(id -u):$(id -g)" .cargo-home core-source/core
+      - name: Collect Noise dependency licenses
+        working-directory: core-source
+        env:
+          CARGO_HOME: ${{ github.workspace }}/.cargo-home
+          RUSTUP_TOOLCHAIN: 1.100.1
+        run: python3 scripts/package-noise-licenses.py core/mining-noise-licenses
       - name: Upload core
         uses: actions/upload-artifact@v4
         with:

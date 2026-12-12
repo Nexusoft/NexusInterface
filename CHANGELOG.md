@@ -1,3 +1,12 @@
+# 3.2.3-beta.5 (2026.12.12)
+
+This prerelease is for continued testing, not a production release.
+
+- Update the embedded Linux, macOS, and Windows x64 nodes to LLL-TAO
+  5.1.7-rc6 build 6, including ledger recovery and sync fixes.
+- The Linux x64 core includes experimental mining Noise support. It remains
+  opt-in and requires a compatible miner; macOS and Windows do not include it.
+
 # 3.2.3-beta.4 (2026.11.27)
 
 This prerelease is for continued testing, not a production release.
