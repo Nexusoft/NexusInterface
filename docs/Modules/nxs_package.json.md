@@ -4,7 +4,7 @@
 
 `nxs_package.json` contains metadata about the module, and helps Nexus Wallet identify if a directory is a module or not.
 
-As the name suggests, the `nxs_package.json` concept and schema are inspired by [`npm`'s `package.json`](https://docs.npmjs.com/files/package.json) file. It plays a pretty similar role in Nexus Wallet Modules as `package.json` does in `npm` packages, and has some similar fields too.
+As the name suggests, the `nxs_package.json` concept and schema are inspired by [`npm`'s `package.json`](https://docs.npmjs.com/cli/v10/configuring-npm/package-json) file.
 
 ## Schema
 
@@ -12,7 +12,7 @@ As the name suggests, the `nxs_package.json` concept and schema are inspired by 
 
 - **Mandatory**
 - Type: `string`
-- Constraints: only accepts lowercase letters, digits, underscores (`_`) and dashes (`-`)
+- Constraints: use lowercase letters, digits, underscores (`_`), and dashes (`-`); at least one lowercase letter is required.
 
 This will be used as the **unique identifier** of your module. If more than one modules with the same `name` are installed in a wallet, only one of them will work. Currently there hasn't been a central "module store" that hosts all the Nexus Wallet Modules available, so naming collision must be taken care by the module developers yourself. When you need to name your module, please do some basic searching to see if there is already an existing module with the same name on the public.
 
@@ -36,13 +36,25 @@ The version of your module.
 
 ### `targetWalletVersion`
 
-- **Mandatory**
+- Required unless a nonempty `specVersion` is supplied (recommended)
 - Type: `string`
 - Constraints: must be a valid [semver](https://semver.org/) version
 
 The Nexus Wallet version that your module was built and tested on.
 
-If this `targetWalletVersion` is lower than the lowest version that user's wallet supports, there will be a warning displayed on your module.
+If omitted (with a nonempty `specVersion`) or below the wallet's supported
+baseline, the wallet marks the module as potentially incompatible. Omitting
+both fields, or supplying an empty `specVersion` without `targetWalletVersion`,
+causes manifest validation to fail.
+
+### `specVersion`
+
+- Required if `targetWalletVersion` is omitted; otherwise optional
+- Type: `string`
+- Constraints: must be nonempty when used instead of `targetWalletVersion`
+
+This legacy field satisfies the manifest's version-field requirement, but does
+not prevent the missing-`targetWalletVersion` incompatibility warning.
 
 ### `type`
 
@@ -94,7 +106,8 @@ A brief description about your module.
 - Type: `string`
 - Constraints: [internal file paths](#internal-file-paths)
 
-Path to the entry file of your module. The type of entry file depends on the module type. If your module is of type `app`, your `entry` file must be in `.html` format. See [HTML entry file](./app-modules#html-entry-file) section for more details.
+Path to the module's HTML entry file. Defaults to `index.html`. The entry must
+be listed in `files`. See [HTML entry file](./module-types.md#html-entry-file).
 
 ### `icon`
 
@@ -112,11 +125,10 @@ Path to the icon of you module. See [Module icon](./module-icon.md) for more det
   - Object schema:
   ```js
   {
-    name: string,
-    email: string
+    name?: string,
+    email?: string
   }
   ```
-  - `name` field is required
 
 Information about the module's author.
 
@@ -127,3 +139,17 @@ Information about the module's author.
 - Must be relative paths, absolute paths are not allowed.
 - Wildcards are not allowed.
 - Parent directory notations (`../`) are not allowed.
+
+### `capabilities`
+
+- Optional
+- Type: `string[]`
+- Default: NEXUS v2 baseline capabilities (`wallet.context`, `ui.notify`,
+  `ui.confirm`, `storage`, `state`, `wallet.requestSend`)
+
+Declares which isolated NEXUS v2 capabilities this module may use. Unknown values
+are rejected. `ui.openExternal` and `ui.copyText` are opt-in, user-confirmed,
+and rate-limited. `legacy.api` is not allowed for production modules.
+
+See [NEXUS v2 migration](./nexus-v2-migration.md) and
+[Module WebView isolation](../security/module-webview-isolation.md).

@@ -384,7 +384,7 @@ This will list off all of the transactions related to a given token. You DO NOT 
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 
@@ -500,7 +500,7 @@ This will list all accounts (globally) that have been created for a particular t
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 
@@ -855,7 +855,7 @@ This will list off all of the transactions related to a given account. You DO NO
 
 `offset` : An alternative to `page`, offset can be used to return a set of (limit) results from a particular index.
 
-`where` : An array of clauses to filter the JSON results.  More information on filtering the results from /list/xxx API methods can be found here [Filtering Results](filtering-results.md)
+`where`: An array of clauses to filter the JSON results.
 
 
 

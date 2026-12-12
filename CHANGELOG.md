@@ -1,6 +1,51 @@
-# 3.2.0 (2025.XX.XX)
+# 3.2.3-beta.5 (2026.12.12)
 
-[Release Link](https://github.com/Nexusoft/NexusInterface/releases/tag/v3.2.0)
+This prerelease is for continued testing, not a production release.
+
+- Update the embedded Linux, macOS, and Windows x64 nodes to LLL-TAO
+  5.1.7-rc6 build 6, including ledger recovery and sync fixes.
+- The Linux x64 and experimental ARM64 cores include mining Noise support. It remains
+  opt-in and requires a compatible miner; macOS and Windows do not include it.
+- Build experimental Linux ARM64 DEB and AppImage candidates with manual updates.
+
+# 3.2.3-beta.4 (2026.11.27)
+
+This prerelease is for continued testing, not a production release.
+
+- Update the embedded Linux, macOS, and Windows x64 nodes to LLL-TAO
+  5.1.7-rc6 build 4, including mining-readiness fixes and sync height logging.
+- Improve renderer startup and address interface review regressions.
+
+# 3.2.3-beta.3 (2026.11.17)
+
+This prerelease is for continued testing, not a production release.
+
+- Update the embedded Linux, macOS, and Windows x64 nodes to LLL-TAO
+  5.1.7-rc6 build 3, including mining readiness and status-poll fixes.
+
+# 3.2.3-beta.2 (2026.11.13)
+
+This prerelease is for continued testing, not a production release.
+
+- Update the embedded Linux, macOS, and Windows x64 nodes to LLL-TAO
+  5.1.7-rc6 build 2.
+- Fix security and settings regressions in the wallet interface.
+
+# 3.2.3-beta.1 (2026.11.11)
+
+This prerelease is for continued testing, not a production release.
+
+- Correct the displayed pending stake change and the start/stop checks for
+  already-locked stake.
+- The header and staking tab both report the Core's running minter status;
+  the embedded Core's **Enable staking** setting controls whether the minter
+  may start, while **Adjust stake amount** requests a change to the account's
+  locked balance on the next Trust transaction.
+- Show synchronization and, when supported by Core, stalled-minter status.
+
+# 3.2.0 (upstream development notes)
+
+See the [upstream prerelease](https://github.com/Nexusoft/NexusInterface/releases/tag/v3.2.0-beta.3).
 
 #### Additions
 
@@ -785,8 +830,6 @@ First Release with Tritium
 - Fixed bug where `My Addresses` modal on the overview screen was un-scrollable
 
 # 0.9.0-alpha4 (2019.3.30)
-
-[Release Link](https://github.com/Nexusoft/NexusInterface/releases/tag/Release-0.9.0)
 
 #### Additions
 

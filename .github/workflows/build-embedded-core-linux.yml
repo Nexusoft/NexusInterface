@@ -1,0 +1,64 @@
+name: Build embedded Linux core
+
+on:
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: LLL-TAO commit to build
+        required: true
+        default: c9213a614d5ca3cf6cdea57e2e8cec406d4497bb
+      core_version:
+        description: Expected Core version for the Noise startup test
+        required: true
+        default: 5.1.7-rc6 build 6
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out build script
+        uses: actions/checkout@v4
+      - name: Check out core source
+        uses: actions/checkout@v4
+        with:
+          repository: NamecoinGithub/LLL-TAO
+          ref: ${{ inputs.core_ref }}
+          path: core-source
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup component add rust-docs --toolchain 1.100.1
+      - name: Build core
+        run: |
+          toolchain="$(dirname "$(dirname "$(rustup which --toolchain 1.100.1 rustc)")")"
+          mkdir -p .cargo-home
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work/core-source \
+            -v "$toolchain:/opt/rust-toolchain:ro" \
+            quay.io/pypa/manylinux2014_x86_64@sha256:62eeff30ef134a85ec0f97109e008a319b0315ca5e8a6d754ee771556c02622a \
+            bash /work/.github/build-embedded-core-linux.sh
+          sudo chown -R "$(id -u):$(id -g)" .cargo-home core-source/core
+      - name: Smoke test Noise-enabled Core
+        env:
+          EXPECTED_CORE_VERSION: ${{ inputs.core_version }}
+        run: python3 core-source/scripts/check-node-release.py core-source/core/nexus-linux-x64 "$EXPECTED_CORE_VERSION" --noise
+      - name: Collect Noise dependency licenses
+        working-directory: core-source
+        env:
+          CARGO_HOME: ${{ github.workspace }}/.cargo-home
+          RUSTUP_TOOLCHAIN: 1.100.1
+        run: |
+          python3 scripts/package-noise-licenses.py core/mining-noise-licenses
+          toolchain="$(dirname "$(dirname "$(rustup which --toolchain 1.100.1 rustc)")")"
+          mkdir -p core/mining-noise-licenses/rust-std-1.100.1
+          cp "$toolchain/share/doc/rust/COPYRIGHT-library.html" core/mining-noise-licenses/rust-std-1.100.1/
+          cp -R "$toolchain/share/doc/rust/licenses" core/mining-noise-licenses/rust-std-1.100.1/
+      - name: Upload core
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-core
+          path: core-source/core/
+          if-no-files-found: error

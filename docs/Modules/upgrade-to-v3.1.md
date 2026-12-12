@@ -1,12 +1,15 @@
 # Upgrading modules to Nexus Wallet v3.1
 
+> Historical v1 API guide. For the current module API, see
+> [Migrating to NEXUS v2](./nexus-v2-migration.md).
+
 Nexus Wallet v3.1 comes with a lot of breaking changes to the module API. This article will walk you through those changes so that you can make your modules compatible with Nexus Wallet v3.1.
 
 ## Some third-party libraries are no longer provided through `NEXUS.libraries`
 
 These libraries will no longer be found at `NEXUS.libraries`:
 
-- `Redux` (from redux)xw
+- `Redux` (from redux)
 - `ReactRedux` (from react-redux)
 - `ReactRouterDOM` (from react-router-dom)
 - `ReduxForm` (from redux-form)

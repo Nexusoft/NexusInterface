@@ -10,7 +10,7 @@ assignees: ''
 A clear and concise description of what the bug is.
 
 **To Reproduce**
-If applicable steps to reproduce the behavior:
+If applicable, list the steps to reproduce the behavior:
 
 1. Go to '...'
 2. Click on '....'
@@ -21,13 +21,15 @@ If applicable steps to reproduce the behavior:
 A clear and concise description of what you expected to happen.
 
 **Screenshots**
-If applicable, add screenshots to help explain your problem.
+If applicable, add screenshots to help explain your problem. Do not include
+recovery phrases, passwords, PINs, API credentials, or personal information.
 
 **Desktop (please complete the following information):**
 
-- OS: [e.g. iOS]
-- Wallet Version [e.g. 3.1.0]
-- Daemon Version [e.g. 4.1.0]
+- Operating system and version:
+- CPU architecture:
+- Wallet version:
+- Core version (embedded or external):
 
 **Additional context**
 Add any other context about the problem here.
