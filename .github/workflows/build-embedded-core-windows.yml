@@ -6,7 +6,7 @@ on:
       core_ref:
         description: LLL-TAO commit to build
         required: true
-        default: 9ac000957b34151f77a3cc12be80ea2ad77bbd90
+        default: c9213a614d5ca3cf6cdea57e2e8cec406d4497bb
 
 permissions:
   contents: read

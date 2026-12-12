@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 
+export PATH="/opt/rust-toolchain/bin:$PATH"
+export CARGO_HOME=/work/.cargo-home
+
 yum install -y perl-core zlib-static
 curl -fsSL -o /tmp/db.tar.gz https://download.oracle.com/berkeley-db/db-5.3.28.tar.gz
 echo 'e0a992d740709892e81f9d93f06daf305cf73fb81b545afe72478043172c3628  /tmp/db.tar.gz' | sha256sum -c
@@ -21,12 +24,15 @@ make install_sw
 
 cd /work/core-source
 make -f makefile.cli -j2 \
+  MINING_NOISE=1 \
   BDB_INCLUDE_PATH=/tmp/bdb/include \
   BDB_LIB_PATH=/tmp/bdb/lib \
   OPENSSL_INCLUDE_PATH=/tmp/ssl/include \
   OPENSSL_LIB_PATH=/tmp/ssl/lib \
   LIBS='/tmp/bdb/lib/libdb_cxx.a /tmp/ssl/lib/libssl.a /tmp/ssl/lib/libcrypto.a -ldl -lpthread -Wl,-Bstatic -lz -Wl,-Bdynamic' \
   LDFLAGS='-static-libstdc++ -static-libgcc'
+cargo test --locked --manifest-path src/LLP/mining-noise/Cargo.toml
+make -f makefile.cli MINING_NOISE=1 test-mining-noise-socket
 mkdir -p core
 cp nexus core/nexus-linux-x64
 file core/nexus-linux-x64
