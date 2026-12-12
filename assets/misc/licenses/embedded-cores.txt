@@ -3,18 +3,19 @@ Embedded Nexus cores - third-party notices and source
 These binaries include Berkeley DB 5.3, OpenSSL, and GCC runtime components.
 See the adjacent license files for their copyright notices and license terms.
 
-Nexus core version: 5.1.7-rc6 build 4
+Nexus core version: 5.1.7-rc6 build 6
 SHA-256:
-  Linux x64:   bd950076c965f6f8010b8ac05e6375cdfdbe38e5c812a819cd33d672290136b3
-  macOS x64:   45c397e58b2b462ab42254b7203f7ddf555c6a5b14a100414c02e00fee4f3007
-  Windows x64: 7bbfe405ff31877eddb6a647ec91df4a867500b531b100b5daa2ee45318b83d2
+  Linux x64:   658904e499e979ec4f3caf3222a6e7d3eb92b44f68fcea691539cf8d85373267
+  macOS x64:   40d2d2443e12f209d88c57e496ef668e2d99fa70d5eae24368a8ab44a793e996
+  Windows x64: 48ffe6440257d0fb9c70d4b43db10ba46f927fc39c88aec5851b30776cf0d8cd
 
 The Nexus core source used for all three binaries is:
-https://github.com/NamecoinGithub/LLL-TAO/tree/9ac000957b34151f77a3cc12be80ea2ad77bbd90
+https://github.com/NamecoinGithub/LLL-TAO/tree/c9213a614d5ca3cf6cdea57e2e8cec406d4497bb
 
 The Interface build workflows and Linux build script contain the commands and
 patches used to build the binaries:
-https://github.com/NamecoinGithub/NexusInterface/tree/35845a51f4d47fdd559255356ad0f9fa0db9aaa5/.github
+Linux: https://github.com/NamecoinGithub/NexusInterface/tree/6b535292/.github
+macOS/Windows: https://github.com/NamecoinGithub/NexusInterface/tree/29bac4bcb5ed50e53fcb26d304d9ccf312696395/.github
 
 Dependency source:
 - Berkeley DB 5.3.28: https://download.oracle.com/berkeley-db/db-5.3.28.tar.gz
@@ -24,9 +25,13 @@ Dependency source:
 - Windows threading runtime: https://github.com/mingw-w64/mingw-w64/tree/e3d18511f/mingw-w64-libraries/winpthreads
 - Windows C runtime: https://github.com/mingw-w64/mingw-w64/tree/e3d18511f/mingw-w64-crt
 - zlib: https://zlib.net/ and https://github.com/madler/zlib
+- Linux mining Noise Rust dependencies and Rust 1.100.1 standard library:
+  versions and license files are in the adjacent mining-noise-licenses
+  directory; the source lockfile is at
+  https://github.com/NamecoinGithub/LLL-TAO/blob/c9213a614d5ca3cf6cdea57e2e8cec406d4497bb/src/LLP/mining-noise/Cargo.lock
 
 The corresponding Windows dependency package versions and the Linux container
 image digest are recorded in the associated build workflow logs.
-Linux: https://github.com/NamecoinGithub/NexusInterface/actions/runs/45917742607
-macOS: https://github.com/NamecoinGithub/NexusInterface/actions/runs/45917742563
-Windows: https://github.com/NamecoinGithub/NexusInterface/actions/runs/45917742568
+Linux: https://github.com/NamecoinGithub/NexusInterface/actions/runs/48921815683
+macOS: https://github.com/NamecoinGithub/NexusInterface/actions/runs/48919648673
+Windows: https://github.com/NamecoinGithub/NexusInterface/actions/runs/48919650826
