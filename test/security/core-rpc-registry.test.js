@@ -137,7 +137,7 @@ test('malformed PIN, session, recipient, and query fields are rejected', () => {
     validateRecipients([
       { address_to: 'address01', amount: 1.5, reference: '42' },
     ]),
-    [{ address_to: 'address01', amount: 1.5, reference: '42' }]
+    [{ address_to: 'address01', amount: '1.5', reference: '42' }]
   );
   for (const reference of ['abc', '-1', '1.5', '18446744073709551616']) {
     assert.throws(

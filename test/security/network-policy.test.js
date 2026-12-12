@@ -39,7 +39,22 @@ test('public GeoIP responses reject malformed and failed payloads', () => {
     { success: false },
     { latitude: 'unknown', longitude: 1 },
     { latitude: 1, longitude: undefined },
+    { latitude: null, longitude: 1 },
+    { latitude: 1, longitude: '' },
+    { latitude: false, longitude: 1 },
+    { latitude: 1, longitude: '0' },
+    { latitude: 90.01, longitude: 0 },
+    { latitude: 0, longitude: -180.01 },
   ]) {
     assert.throws(() => parsePublicGeoIpResponse(response), /response is invalid/);
+  }
+});
+
+test('public GeoIP accepts zero and inclusive coordinate bounds', () => {
+  for (const [latitude, longitude] of [[0, 0], [-90, 180], [90, -180]]) {
+    assert.deepEqual(
+      parsePublicGeoIpResponse({ latitude, longitude }),
+      { latitude, longitude, timeZone: '' }
+    );
   }
 });

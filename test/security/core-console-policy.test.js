@@ -28,16 +28,20 @@ test('both Core console IPC handlers enforce the persisted policy', () => {
     path.resolve(__dirname, '../../src/main/main.js'),
     'utf8'
   );
+  const registrations = mainSource.split(/^registerOperation\(/m).slice(1);
 
   for (const channel of [
     'CHANNELS.core.executeConsoleCommand',
     'CHANNELS.coreRpc.callByUrl',
   ]) {
+    const registration = registrations.find((entry) =>
+      entry.trimStart().startsWith(`${channel},`)
+    );
+    assert.ok(registration, `Missing registration for ${channel}`);
     assert.match(
-      mainSource,
-      new RegExp(
-        `${channel.replaceAll('.', '\\.')}[\\s\\S]*?assertCoreConsoleAllowed\\(loadSettingsFromFile\\(\\)\\)[\\s\\S]*?\\n\\s*\\}`
-      )
+      registration.split(/^\);/m)[0],
+      /async \([^)]*\) => \{\s*assertCoreConsoleAllowed\(loadSettingsFromFile\(\)\);/,
+      `Missing Developer-mode guard for ${channel}`
     );
   }
 });

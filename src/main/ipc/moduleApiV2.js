@@ -1,9 +1,6 @@
 'use strict';
 
-const {
-  expandExponentialNotation,
-  validateCoreAmount,
-} = require('../../shared/utils/amount');
+const { validateCoreAmount } = require('../../shared/utils/amount');
 
 /**
  * Runtime contract for the isolated NEXUS module API (v2).
@@ -347,21 +344,11 @@ function validateSendDraft(value) {
     });
     let amount;
     if (recipient.amount !== undefined) {
-      if (
-        typeof recipient.amount !== 'string' &&
-        typeof recipient.amount !== 'number'
-      ) {
-        fail(ERROR_CODES.VALIDATION_FAILED, 'Recipient amount is invalid');
-      }
       try {
-        validateCoreAmount(recipient.amount);
+        amount = validateCoreAmount(recipient.amount);
       } catch {
         fail(ERROR_CODES.VALIDATION_FAILED, 'Recipient amount is invalid');
       }
-      amount =
-        typeof recipient.amount === 'number'
-          ? expandExponentialNotation(recipient.amount)
-          : recipient.amount;
       if (amount.length > 64) {
         fail(ERROR_CODES.VALIDATION_FAILED, 'Recipient amount is too long');
       }

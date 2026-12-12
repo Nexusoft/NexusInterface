@@ -47,8 +47,9 @@ Core-provided precision and the uint64 base-unit limit. It displays and sends
 the original decimal string, without converting it to a JavaScript number.
 Precision must be available before a send can be confirmed. The main-process
 registry also validates recipient strings; legacy numeric inputs are accepted
-only within safe base-unit bounds. Core 5.1.6's `ExtractAmount` explicitly accepts
-strings and parses them with the asset precision; see
+only within safe base-unit bounds and are forwarded as decimal strings, not
+JSON numbers. Core 5.1.6's `ExtractAmount` parses strings with the asset
+precision; see
 [`extract.cpp`](https://github.com/Nexusoft/LLL-TAO/blob/5.1.6/src/TAO/API/extract.cpp)
 and [`precision.h`](https://github.com/Nexusoft/LLL-TAO/blob/5.1.6/src/Util/types/precision.h).
 

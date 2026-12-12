@@ -15,7 +15,7 @@ function validateOptions(options) {
 
 contextBridge.exposeInMainWorld('nexusEnv', {
   NODE_ENV: process.env.NODE_ENV || 'production',
-  PORT: process.env.PORT || '',
+  PORT: window.location.port,
 });
 
 let pendingOptions;

@@ -12,6 +12,10 @@ export interface Repository {
   commit: string;
 }
 
+interface ModuleOptions {
+  wrapInPanel?: boolean;
+}
+
 export interface ModuleInfo {
   name: string;
   displayName: string;
@@ -22,6 +26,7 @@ export interface ModuleInfo {
   type: 'app';
   entry?: string;
   icon?: string;
+  options?: ModuleOptions;
   author?: {
     name?: string;
     email?: string;
@@ -36,6 +41,7 @@ export interface DevModuleInfo {
   type: 'app';
   entry?: string;
   icon?: string;
+  options?: ModuleOptions;
   files: string[];
 }
 

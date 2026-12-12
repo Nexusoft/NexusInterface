@@ -207,8 +207,8 @@ test('amounts preserve exact strings and enforce asset precision and uint64 unit
   assert.equal(amountUnits('184467440737.09551615', 8), 18446744073709551615n);
   assert.equal(expandExponentialNotation(1e-8), '0.00000001');
   assert.equal(amountUnits(expandExponentialNotation(1e-8), 8), 1n);
-  assert.equal(validateCoreAmount(1e-8), 1e-8);
-  assert.equal(validateCoreAmount(1.2e-7), 1.2e-7);
+  assert.equal(validateCoreAmount(1e-8), '0.00000001');
+  assert.equal(validateCoreAmount(1.2e-7), '0.00000012');
   assert.throws(() => validateCoreAmount(1e-9), TypeError);
   for (const [amount, decimals] of [
     ['1,5', 6], ['1e2', 6], ['1.2x', 6], ['1.', 6], ['.1', 6],
@@ -217,12 +217,17 @@ test('amounts preserve exact strings and enforce asset precision and uint64 unit
   ]) {
     assert.throws(() => amountUnits(amount, decimals), TypeError, String(amount));
   }
-  for (const amount of ['9007199254740993', '0.00000001', '001.2300']) {
+  for (const [amount, expected] of [
+    ['9007199254740993', '9007199254740993'],
+    ['001.2300', '001.2300'],
+    [1e-8, '0.00000001'],
+    [500000000.0000001, '500000000.0000001'],
+  ]) {
     const request = validateCoreRpcRequest({
       endpoint: 'finance/debit/any',
       params: { pin: '1234', from: 'fromaddress', recipients: [{ address_to: 'toaddress', amount }] },
     });
-    assert.equal(JSON.parse(JSON.stringify(request.params)).recipients[0].amount, amount);
+    assert.equal(JSON.parse(JSON.stringify(request.params)).recipients[0].amount, expected);
   }
   for (const amount of ['1,5', '0', '1.000000001', '18446744073709551616', 9007199254740992]) {
     assert.throws(() => validateCoreRpcRequest({

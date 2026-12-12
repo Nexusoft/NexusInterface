@@ -20,9 +20,13 @@ function parsePublicGeoIpResponse(result) {
   if (!result || typeof result !== 'object' || Array.isArray(result) || result.success === false) {
     throw new Error('Public Geo IP response is invalid');
   }
-  const latitude = Number(result.latitude);
-  const longitude = Number(result.longitude);
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+  const { latitude, longitude } = result;
+  if (
+    !Number.isFinite(latitude) ||
+    Math.abs(latitude) > 90 ||
+    !Number.isFinite(longitude) ||
+    Math.abs(longitude) > 180
+  ) {
     throw new Error('Public Geo IP response is invalid');
   }
   return {

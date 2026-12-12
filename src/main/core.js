@@ -470,8 +470,9 @@ async function getCoreProcessState(dataDir = null, trackedPid = null) {
           processInfo.argv && argvUsesDataDir(processInfo.argv, dataDir)
       ) ||
       (!requiresTrackedPid &&
-        runningProcesses.find((processInfo) =>
-          commandUsesDataDir(processInfo.command, dataDir)
+        runningProcesses.find(
+          (processInfo) =>
+            !processInfo.argv && commandUsesDataDir(processInfo.command, dataDir)
         ))
     : runningProcesses[0];
 

@@ -161,6 +161,14 @@ test('shutdown never sends system/stop to an API port owned by another process',
   assert.deepEqual(fixture.signals, [[1234, 'SIGTERM']]);
 });
 
+test('shutdown does not infer ownership from ps when argv identifies another data directory', async () => {
+  const fixture = coreFixture({ otherDataDir: '/wallet/data -other', apiOwned: true });
+  assert.equal(await fixture.core.isEmbeddedCoreRunning(), false);
+  assert.deepEqual(await fixture.core.stopEmbeddedCore(), { stopped: true, reason: 'not-running' });
+  assert.equal(fixture.counts().rpcStops, 0);
+  assert.deepEqual(fixture.signals, []);
+});
+
 test('a connected Core shutdown RPC cannot switch to a replacement listener', async (t) => {
   let originalRequests = 0;
   let replacementRequests = 0;

@@ -105,7 +105,7 @@ test('Core datadir matching handles quoted values and Windows case differences',
   );
   assert.equal(
     commandUsesDataDir(
-      'nexus -datadir=/Users/alice/Library/Application Support/Nexus -verbose=3',
+      'nexus -datadir="/Users/alice/Library/Application Support/Nexus" -verbose=3',
       '/Users/alice/Library/Application Support/Nexus',
       'darwin'
     ),
@@ -120,6 +120,10 @@ test('Core datadir matching handles quoted values and Windows case differences',
     false
   );
   assert.equal(
+    commandUsesDataDir('nexus -datadir=/wallet/data extra', '/wallet/data', 'darwin'),
+    false
+  );
+  assert.equal(
     commandUsesDataDir(
       'nexus.exe -datadir="C:\\Users\\Bob\\Nexus Data"',
       'C:\\Users\\Alice\\Nexus Data',
@@ -127,11 +131,39 @@ test('Core datadir matching handles quoted values and Windows case differences',
     ),
     false
   );
+  for (const command of [
+    'nexus "-datadir=/wallet/data -other"',
+    'nexus -datadir="/wallet/data -other"',
+    'nexus "-otherArg=example -datadir=/wallet/data"',
+    'nexus "-datadir=/wallet/data',
+  ]) {
+    assert.equal(commandUsesDataDir(command, '/wallet/data', 'darwin'), false);
+  }
+  assert.equal(
+    commandUsesDataDir(
+      String.raw`nexus.exe "-datadir=C:\wallet\data\" -other"`,
+      'C:\\wallet\\data',
+      'win32'
+    ),
+    false
+  );
+  assert.equal(
+    commandUsesDataDir(
+      String.raw`nexus.exe "-datadir=C:\wallet\data\\" -other`,
+      'C:\\wallet\\data',
+      'win32'
+    ),
+    true
+  );
   assert.equal(
     argvUsesDataDir(
       ['nexus', '-datadir=/wallet/data -other'],
       '/wallet/data'
     ),
+    false
+  );
+  assert.equal(
+    argvUsesDataDir(['nexus', '-datadir=/wallet/data '], '/wallet/data'),
     false
   );
   assert.equal(

@@ -48,7 +48,7 @@ function validateCoreAmount(value) {
     if (!Number.isFinite(value) || amountUnits(text, decimals) > MAX_SAFE_UNITS) {
       throw new TypeError('Numeric amount cannot be represented safely');
     }
-    return value;
+    return text;
   }
   const decimals =
     typeof value === 'string' ? (value.split('.')[1] || '').length : 0;
