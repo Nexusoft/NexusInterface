@@ -54,6 +54,11 @@ startup checks, and uploads a separate `nexus-interface-linux-arm64` artifact.
 ARM64 updates are manual: do not replace the x64 `beta-linux.yml` with ARM64
 metadata. The generated ARM64 Core is not checked into the repository.
 
+There is no RISC-V wallet release pipeline yet: the pinned Electron release
+has no official Linux RISC-V binary, and the pinned electron-builder rejects
+`riscv64`. A third-party Electron port exists, but its runtime and a compatible
+packager require review and end-to-end testing before distributing a wallet.
+
 The default macOS build is unsigned and unnotarized; Gatekeeper may block it,
 and macOS automatic updates require a signed application. Windows builds are
 also unsigned and may trigger SmartScreen. Do not enter signing credentials
