@@ -8,6 +8,9 @@ import semver from 'semver';
 import { assetsParentDir } from './paths';
 import { EVENTS } from './ipc/contracts';
 
+const usesManualLinuxArmUpdates = () =>
+  process.platform === 'linux' && process.arch === 'arm64';
+
 export function initializeUpdater(settings) {
   autoUpdater.logger = log;
   autoUpdater.currentVersion = semver.parse(APP_VERSION);
@@ -127,7 +130,7 @@ export async function checkForUpdates() {
     return { mode: 'disabled' };
   }
 
-  if (!fs.existsSync(path.join(assetsParentDir, 'app-update.yml'))) {
+  if (usesManualLinuxArmUpdates() || !fs.existsSync(path.join(assetsParentDir, 'app-update.yml'))) {
     const response = await fetch(
       'https://api.github.com/repos/NamecoinGithub/NexusInterface/releases/latest',
       { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'NexusInterface' } }
@@ -162,7 +165,7 @@ export async function checkForUpdates() {
 
 export function setAllowPrerelease(value) {
   autoUpdater.allowPrerelease = !!value;
-  if (value) {
+  if (value && !usesManualLinuxArmUpdates()) {
     autoUpdater.checkForUpdates();
   }
 }
@@ -171,5 +174,5 @@ export function setAllowPrerelease(value) {
 export function migrateToMainnet() {
   autoUpdater.allowDowngrade = false;
   autoUpdater.channel = 'alpha';
-  autoUpdater.checkForUpdates();
+  if (!usesManualLinuxArmUpdates()) autoUpdater.checkForUpdates();
 }

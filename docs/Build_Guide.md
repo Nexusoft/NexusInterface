@@ -48,6 +48,17 @@ update metadata against the built files, and runs the pinned Core source's
 startup/version smoke test on each platform. When updating the embedded Core,
 update the smoke-test source revision and expected version in the workflow.
 
+The **Build experimental Linux ARM64 packages** workflow builds the ARM64 Core
+and DEB and AppImage installers on a native ARM runner, runs the security and
+startup checks, and uploads a separate `nexus-interface-linux-arm64` artifact.
+ARM64 updates are manual: do not replace the x64 `beta-linux.yml` with ARM64
+metadata. The generated ARM64 Core is not checked into the repository.
+
+There is no RISC-V wallet release pipeline yet: the pinned Electron release
+has no official Linux RISC-V binary, and the pinned electron-builder rejects
+`riscv64`. A third-party Electron port exists, but its runtime and a compatible
+packager require review and end-to-end testing before distributing a wallet.
+
 The default macOS build is unsigned and unnotarized; Gatekeeper may block it,
 and macOS automatic updates require a signed application. Windows builds are
 also unsigned and may trigger SmartScreen. Do not enter signing credentials
@@ -67,12 +78,13 @@ and architecture. It does not require building Core separately.
 - To package a replacement Nexus Core binary, place it at the matching path
   before building the installer:
   - Linux x64: `assets/linux/cores/nexus-linux-x64`
+  - Linux ARM64: `assets/linux/cores/nexus-linux-arm64`
   - macOS x64: `assets/darwin/cores/nexus-darwin-x64`
   - Windows x64: `assets/win32/cores/nexus-win32-x64.exe`
 - The embedded x64 cores are based on LLL-TAO NODE5 5.1.7-rc6 build 6,
   revision `c9213a614d5ca3cf6cdea57e2e8cec406d4497bb`. The macOS core
   targets 10.13 or later. Older macOS releases have not been verified.
-- The Linux x64 core includes experimental mining Noise support; enable it with
+- The Linux x64 and ARM64 cores include experimental mining Noise support; enable it with
   `mining=1` and `miningnoise=1` in the Core configuration and use a compatible
   miner. This disables plaintext mining on the mining ports. The macOS and
   Windows embedded cores do not include Noise support. Do not combine Noise

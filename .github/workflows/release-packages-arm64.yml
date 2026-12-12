@@ -1,0 +1,122 @@
+name: Build experimental Linux ARM64 packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 22.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Test wallet
+        run: npm run test:security
+      - name: Check out Core source
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: NamecoinGithub/LLL-TAO
+          ref: c9213a614d5ca3cf6cdea57e2e8cec406d4497bb
+          path: core-source
+          persist-credentials: false
+      - name: Install Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Build Noise-enabled ARM64 Core
+        run: |
+          toolchain="$(dirname "$(dirname "$(rustup which --toolchain 1.100.1 rustc)")")"
+          mkdir -p .cargo-home
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work/core-source \
+            -v "$toolchain:/opt/rust-toolchain:ro" \
+            quay.io/pypa/manylinux2014_aarch64@sha256:3f24d3bca8d61e80cd0fe38806b5f437115066c743d535629ab5c8fa81c4092c \
+            bash /work/.github/build-embedded-core-linux.sh
+          sudo chown -R "$(id -u):$(id -g)" .cargo-home core-source/core
+          python3 core-source/scripts/check-node-release.py core-source/core/nexus-linux-arm64 '5.1.7-rc6 build 6' --noise
+          cp core-source/core/nexus-linux-arm64 assets/linux/cores/nexus-linux-arm64
+          rm assets/linux/cores/nexus-linux-x64
+          (cd core-source && CARGO_HOME="$GITHUB_WORKSPACE/.cargo-home" RUSTUP_TOOLCHAIN=1.100.1 \
+            python3 scripts/package-noise-licenses.py "$GITHUB_WORKSPACE/assets/misc/licenses/mining-noise-licenses-arm64")
+          printf '\nExperimental Linux ARM64 Core, source c9213a614d5ca3cf6cdea57e2e8cec406d4497bb:\n' >> assets/misc/licenses/embedded-cores.txt
+          sha256sum assets/linux/cores/nexus-linux-arm64 >> assets/misc/licenses/embedded-cores.txt
+          printf '%s\n' 'ARM64 Noise dependency notices are in mining-noise-licenses-arm64; Rust standard-library notices are in mining-noise-licenses/rust-std-1.100.1.' >> assets/misc/licenses/embedded-cores.txt
+      - name: Build application
+        run: npm run build
+      - name: Build ARM64 installers
+        run: |
+          npx electron-builder --linux deb AppImage --arm64 --publish never \
+            '-c.deb.artifactName=nexus_wallet-Linux-arm64-${version}.${ext}' \
+            '-c.appImage.artifactName=nexus_wallet-Linux-arm64-${version}.${ext}'
+      - name: Verify packaged Core and installers
+        run: |
+          set -euxo pipefail
+          version="$(node -p "require('./package.json').version")"
+          deb="release/nexus_wallet-Linux-arm64-$version.deb"
+          appimage="release/nexus_wallet-Linux-arm64-$version.AppImage"
+          test -s "$deb"
+          test -s "$appimage"
+          test "$(dpkg-deb -f "$deb" Architecture)" = arm64
+          core=release/linux-arm64-unpacked/resources/assets/linux/cores/nexus-linux-arm64
+          test -x "$core"
+          cmp assets/linux/cores/nexus-linux-arm64 "$core"
+          python3 core-source/scripts/check-node-release.py "$core" '5.1.7-rc6 build 6' --noise
+          dpkg-deb --fsys-tarfile "$deb" | tar -xOf - './opt/Nexus Wallet/resources/assets/linux/cores/nexus-linux-arm64' | sha256sum > /tmp/packaged-core.sha256
+          test "$(cut -d' ' -f1 /tmp/packaged-core.sha256)" = "$(sha256sum "$core" | cut -d' ' -f1)"
+          cd release
+          sha256sum "$(basename "$deb")" "$(basename "$appimage")" > SHA256SUMS-linux-arm64.txt
+          printf '%s\n' 'Experimental Linux ARM64 beta. Updates are manual; do not replace x64 updater metadata with ARM64 metadata.' 'Mining Noise requires mining=1 and miningnoise=1 plus a compatible miner.' > README-linux-arm64.txt
+      - name: Test packaged wallet window
+        run: |
+          set -euxo pipefail
+          if ! command -v xvfb-run || ! command -v xdotool; then
+            sudo apt-get update -qq
+            sudo apt-get install -y xvfb xdotool
+          fi
+          cd release
+          sha256sum -c SHA256SUMS-linux-arm64.txt
+          version="$(node -p "require('../package.json').version")"
+          dpkg-deb -x "nexus_wallet-Linux-arm64-$version.deb" "$RUNNER_TEMP/wallet"
+          export HOME="$RUNNER_TEMP/wallet-home"
+          export XDG_CONFIG_HOME="$HOME/config"
+          export XDG_DATA_HOME="$HOME/data"
+          export NEXUS_CORE_BINARY_PATH="$RUNNER_TEMP/nonexistent-core"
+          mkdir -p "$HOME"
+          xvfb-run -a bash -c '
+            set -u
+            "$RUNNER_TEMP/wallet/opt/Nexus Wallet/nexus_wallet" --no-sandbox --disable-gpu >"$RUNNER_TEMP/wallet-smoke.log" 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true" EXIT
+            for attempt in $(seq 1 60); do
+              if ! kill -0 "$pid" 2>/dev/null; then
+                cat "$RUNNER_TEMP/wallet-smoke.log"
+                exit 1
+              fi
+              if xdotool search --onlyvisible --name "^Nexus$" >/dev/null 2>&1; then
+                echo "Packaged ARM64 wallet opened its main window"
+                exit 0
+              fi
+              sleep 1
+            done
+            cat "$RUNNER_TEMP/wallet-smoke.log"
+            echo "Packaged wallet did not open its main window" >&2
+            exit 1
+          '
+      - name: Upload experimental ARM64 packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-interface-linux-arm64
+          path: |
+            release/*arm64*.deb
+            release/*arm64*.AppImage
+            release/SHA256SUMS-linux-arm64.txt
+            release/README-linux-arm64.txt
+          if-no-files-found: error
+          retention-days: 14
