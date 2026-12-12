@@ -444,6 +444,53 @@ test('prerelease updates keep automatic downloads enabled', () => {
   assert.equal(fixture.updater.allowDowngrade, false);
 });
 
+test('Linux ARM64 checks releases manually and never starts the x64 updater', async () => {
+  const updater = new EventEmitter();
+  let automaticChecks = 0;
+  updater.checkForUpdates = () => { automaticChecks++; };
+  const fixture = loadModule('src/main/updater.js', {
+    electron: { autoUpdater: new EventEmitter() },
+    'electron-updater': { autoUpdater: updater },
+    'electron-log': {},
+    './paths': { assetsParentDir: '/assets' },
+    fs: { existsSync: () => true },
+  }, {
+    APP_VERSION: '3.2.3-beta.5',
+    process: { platform: 'linux', arch: 'arm64', env: {} },
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({ tag_name: '3.2.3-beta.5', prerelease: false }),
+    }),
+  });
+  assert.equal((await fixture.checkForUpdates()).mode, 'github');
+  fixture.setAllowPrerelease(true);
+  fixture.migrateToMainnet();
+  assert.equal(automaticChecks, 0);
+});
+
+test('Linux x64 continues to use automatic update checks', async () => {
+  const updater = new EventEmitter();
+  let automaticChecks = 0;
+  updater.checkForUpdates = async () => {
+    automaticChecks++;
+    return { updateInfo: { version: '3.2.3-beta.6' } };
+  };
+  const fixture = loadModule('src/main/updater.js', {
+    electron: { autoUpdater: new EventEmitter() },
+    'electron-updater': { autoUpdater: updater },
+    'electron-log': {},
+    './paths': { assetsParentDir: '/assets' },
+    fs: { existsSync: () => true },
+  }, {
+    APP_VERSION: '3.2.3-beta.5',
+    process: { platform: 'linux', arch: 'x64', env: {} },
+  });
+  assert.equal((await fixture.checkForUpdates()).mode, 'auto');
+  fixture.setAllowPrerelease(true);
+  fixture.migrateToMainnet();
+  assert.equal(automaticChecks, 3);
+});
+
 for (const [platform, expectedSource, unexpectedSource] of [
   ['darwin', 'native', 'updater'],
   ['win32', 'updater', 'native'],
