@@ -7,6 +7,10 @@ on:
         description: LLL-TAO commit to build
         required: true
         default: c9213a614d5ca3cf6cdea57e2e8cec406d4497bb
+      core_version:
+        description: Expected Core version for the Noise startup test
+        required: true
+        default: 5.1.7-rc6 build 6
 
 permissions:
   contents: read
@@ -35,6 +39,10 @@ jobs:
             quay.io/pypa/manylinux2014_x86_64@sha256:62eeff30ef134a85ec0f97109e008a319b0315ca5e8a6d754ee771556c02622a \
             bash /work/.github/build-embedded-core-linux.sh
           sudo chown -R "$(id -u):$(id -g)" .cargo-home core-source/core
+      - name: Smoke test Noise-enabled Core
+        env:
+          EXPECTED_CORE_VERSION: ${{ inputs.core_version }}
+        run: python3 core-source/scripts/check-node-release.py core-source/core/nexus-linux-x64 "$EXPECTED_CORE_VERSION" --noise
       - name: Collect Noise dependency licenses
         working-directory: core-source
         env:

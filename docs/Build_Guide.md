@@ -75,7 +75,9 @@ and architecture. It does not require building Core separately.
 - The Linux x64 core includes experimental mining Noise support; enable it with
   `mining=1` and `miningnoise=1` in the Core configuration and use a compatible
   miner. This disables plaintext mining on the mining ports. The macOS and
-  Windows embedded cores do not include Noise support.
+  Windows embedded cores do not include Noise support. Do not combine Noise
+  with mining TLS settings; see the [Noise pilot instructions](https://github.com/NamecoinGithub/LLL-TAO/blob/c9213a614d5ca3cf6cdea57e2e8cec406d4497bb/docs/current/mining/encrypted-mining-transports.md#noise-v1-linux-solo-mining-pilot)
+  for configuration and limitations.
 - Back up wallet and core data before upgrading. In particular, test existing
   Windows legacy wallets before rollout: the embedded Windows build uses
   Berkeley DB 5.3, and compatibility with data created by other Berkeley DB

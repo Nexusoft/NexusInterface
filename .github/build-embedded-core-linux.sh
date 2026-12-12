@@ -33,7 +33,6 @@ make -f makefile.cli -j2 \
   LDFLAGS='-static-libstdc++ -static-libgcc'
 cargo test --locked --manifest-path src/LLP/mining-noise/Cargo.toml
 make -f makefile.cli MINING_NOISE=1 test-mining-noise-socket
-python3 scripts/check-node-release.py ./nexus '5.1.7-rc6 build 6' --noise
 mkdir -p core
 cp nexus core/nexus-linux-x64
 file core/nexus-linux-x64
