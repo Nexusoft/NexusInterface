@@ -10,3 +10,6 @@ export function useConsoleTab(tab: ConsoleTab) {
     store.set(lastActiveTabAtom, tab);
   }, []);
 }
+
+export const consoleResetAtom = atom(0);
+export const resetConsole = () => store.set(consoleResetAtom, (version) => version + 1);

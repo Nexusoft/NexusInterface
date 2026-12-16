@@ -1,6 +1,9 @@
+import { useSettingsTab } from '../atoms';
 // External
 import { useAtomValue } from 'jotai';
 import styled from '@emotion/styled';
+import { useTheme } from '@emotion/react';
+import Group from '../SettingsGroup';
 import { shell } from 'electron';
 
 // Internal
@@ -9,7 +12,7 @@ import { failedModulesAtom, modulesAtom } from 'lib/modules';
 import { timing } from 'styles';
 import Tooltip from 'components/Tooltip';
 
-import { useSettingsTab } from '../atoms';
+
 import Module from './Module';
 import AddModule from './AddModule';
 import AddDevModule from './AddDevModule';
@@ -36,17 +39,21 @@ const FailedModule = styled.div(({ theme }) => ({
 }));
 
 export default function SettingsModules() {
-  useSettingsTab('Modules');
+  const { modern } = useTheme();
   const modules = useAtomValue(modulesAtom);
   const failedModules = useAtomValue(failedModulesAtom);
-  const { devMode } = useAtomValue(settingsAtom);
+  const devMode = useAtomValue(settingsAtom).devMode;
+  const moduleList = Object.values(modules);
+
+  useSettingsTab('Modules');
 
   return (
     <>
       <AddModule />
       {devMode && <AddDevModule />}
-      <SectionSeparator label={__('Installed modules')} />
-      {modules.map((module, i) => (
+      <Group title={__('Installed modules')}>
+      {!modern && <SectionSeparator label={__('Installed modules')} />}
+      {moduleList.map((module, i) => (
         <Module
           key={module.info.name}
           module={module}
@@ -76,6 +83,7 @@ export default function SettingsModules() {
           <em>{__('No modules have been installed')}</em>
         </div>
       )}
+      </Group>
       <FeaturedModules />
     </>
   );

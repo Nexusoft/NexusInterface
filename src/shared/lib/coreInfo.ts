@@ -27,7 +27,9 @@ export const coreInfoQuery = jotaiQuery<CoreInfo>({
   }),
 });
 
-export const coreConnectedAtom = atom((get) => !!get(coreInfoQuery.valueAtom));
+export const coreConnectedAtom = atom((get) =>
+  !!get(coreInfoQuery.valueAtom) && !get(coreInfoQuery.queryAtom).isError
+);
 
 export const liteModeAtom = atom(
   (get) => get(coreInfoQuery.valueAtom)?.litemode

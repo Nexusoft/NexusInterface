@@ -5,6 +5,7 @@ import { useAtomValue } from 'jotai';
 //Internal
 import Button from 'components/Button';
 import {
+  modernTheme,
   darkTheme,
   lightTheme,
   nexusTheme,
@@ -25,7 +26,8 @@ function equals(theme1: Theme, theme2: Theme) {
   return true;
 }
 
-function getName(theme: Theme) {
+function getName(theme) {
+  if (equals(theme, modernTheme)) return 'modern';
   if (equals(theme, darkTheme)) return 'dark';
   if (equals(theme, lightTheme)) return 'light';
   if (equals(theme, nexusTheme)) return 'nexus';
@@ -39,6 +41,17 @@ export default function ThemePicker() {
 
   return (
     <div>
+      <Button
+        skin={themeName === 'modern' ? 'filled-primary' : 'plain'}
+        className="mr1"
+        onClick={themeName !== 'modern' ? () => {
+          if (themeName === 'custom') setCustomTheme(theme);
+          setTheme(modernTheme);
+        } : undefined}
+      >
+        {__('Modern')}
+      </Button>
+
       <Button
         skin={themeName === 'dark' ? 'filled-primary' : 'plain'}
         className="mr1"

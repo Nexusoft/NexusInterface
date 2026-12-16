@@ -1,3 +1,4 @@
+import { useTheme } from '@emotion/react';
 // External
 import { useAtomValue } from 'jotai';
 import styled from '@emotion/styled';
@@ -28,6 +29,7 @@ const languageOptions: SelectOption<Locale>[] = languages.map((lang) => ({
 }));
 
 export default function LanguageSetting() {
+  const { modern } = useTheme();
   const { locale } = useAtomValue(settingsAtom);
 
   const handleChange = async (locale: Locale) => {
@@ -49,8 +51,8 @@ export default function LanguageSetting() {
   };
 
   return (
-    <SettingsField label={__('Language')}>
-      <Select
+    <SettingsField className="app-setting select-setting" label={__('Language')}>
+      <Select className="preference-select" skin={modern ? 'filled-inverted' : 'underline'}
         options={languageOptions}
         value={locale}
         onChange={handleChange}

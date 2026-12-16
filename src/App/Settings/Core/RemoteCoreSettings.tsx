@@ -1,7 +1,9 @@
+import { ComponentType, ComponentProps } from 'react';
 import Form from 'components/Form';
 import SettingsField from 'components/SettingsField';
 import { defaultConfig } from 'lib/coreConfig';
-import { ComponentProps, ComponentType, ReactNode } from 'react';
+import Group from '../SettingsGroup';
+import { CoreInput } from './Controls';
 
 __ = __context('Settings.Core');
 
@@ -18,7 +20,7 @@ function Setting<T extends ComponentType<any>>({
   ...rest
 }: SettingProps<T>) {
   return (
-    <SettingsField indent={1} connectLabel label={label} subLabel={subLabel}>
+    <SettingsField className={Component === Form.Switch ? 'app-setting' : 'app-setting select-setting'} indent={1} connectLabel label={label} subLabel={subLabel}>
       <Component {...rest} />
     </SettingsField>
   );
@@ -26,11 +28,11 @@ function Setting<T extends ComponentType<any>>({
 
 export default function RemoteCoreSettings() {
   return (
-    <>
+    <Group title={__('Remote connection')}>
       <Setting
         label={__('IP address')}
         subLabel={__('Remote Core IP address')}
-        component={Form.TextField}
+        component={CoreInput}
         name="manualDaemonIP"
         placeholder={defaultConfig.ip}
         size={12}
@@ -47,7 +49,7 @@ export default function RemoteCoreSettings() {
       <Setting
         label={__('API non-SSL Port')}
         subLabel={__('Nexus API server non-SSL Port')}
-        component={Form.TextField}
+        component={CoreInput}
         name="manualDaemonApiPort"
         placeholder={defaultConfig.apiPort}
         size={5}
@@ -56,7 +58,7 @@ export default function RemoteCoreSettings() {
       <Setting
         label={__('API SSL Port')}
         subLabel={__('Nexus API server SSL Port')}
-        component={Form.TextField}
+        component={CoreInput}
         name="manualDaemonApiPortSSL"
         placeholder={defaultConfig.apiPortSSL}
         size={5}
@@ -65,7 +67,7 @@ export default function RemoteCoreSettings() {
       <Setting
         label={__('API Username')}
         subLabel={__('Nexus API server Username')}
-        component={Form.TextField}
+        component={CoreInput}
         name="manualDaemonApiUser"
         placeholder={defaultConfig.apiUser}
         size={12}
@@ -74,7 +76,7 @@ export default function RemoteCoreSettings() {
       <Setting
         label={__('API Password')}
         subLabel={__('Nexus API server Password')}
-        component={Form.TextField}
+        component={CoreInput}
         name="manualDaemonApiPassword"
         placeholder={defaultConfig.apiPassword}
         size={12}
@@ -86,6 +88,6 @@ export default function RemoteCoreSettings() {
         component={Form.Switch}
         name="manualDaemonLogOutOnClose"
       />
-    </>
+    </Group>
   );
 }

@@ -11,6 +11,7 @@ const themeFileName = 'theme.json';
 const themeFilePath = path.join(walletDataDir, themeFileName);
 
 export interface Theme {
+  modern?: boolean;
   wallpaper: string;
   background: string;
   foreground: string;
@@ -31,6 +32,7 @@ export type PartialTheme = Partial<Theme>;
 export const starryNightBackground = ':starry_night';
 export const cosmicLightBackground = ':cosmic_light';
 export const nexusThemeBackground = ':nexus_theme';
+export const blackBackground = ':black';
 
 export const darkTheme: Theme = {
   wallpaper: starryNightBackground,
@@ -45,7 +47,13 @@ export const darkTheme: Theme = {
   globeArchColor: '#00ffff',
 };
 
-export const lightTheme: Theme = {
+// Modern shares Dark's palette, with its own layout and component styling.
+export const modernTheme = {
+  ...darkTheme, wallpaper: blackBackground, globePillarColor: '#25FF00', modern: true,
+};
+export const defaultTheme = modernTheme;
+
+export const lightTheme = {
   wallpaper: cosmicLightBackground,
   background: '#C6D1D2',
   danger: '#8F240E',
@@ -71,14 +79,43 @@ export const nexusTheme: Theme = {
   primaryAccent: '#E1EFF8',
 };
 
-const defaultTheme = darkTheme;
+// TODO: remove this after a few versions
+function transformTheme(theme) {
+  let changed = false;
+  // Update the original Modern preset saved before its black wallpaper existed.
+  if (
+    theme.modern &&
+    Object.keys(theme).length === Object.keys(darkTheme).length + 1 &&
+    Object.entries(darkTheme).every(([key, value]) => theme[key] === value)
+  ) {
+    theme.wallpaper = blackBackground;
+    changed = true;
+  }
+  if (theme.defaultStyle) {
+    changed = true;
+    if (theme.defaultStyle?.startsWith('Light')) {
+      theme.dark = false;
+      if (!theme.wallpaper) {
+        theme.wallpaper = cosmicLightBackground;
+      }
+    } else {
+      theme.dark = true;
+      if (!theme.wallpaper) {
+        theme.wallpaper = starryNightBackground;
+      }
+    }
+    delete theme.defaultStyle;
+  }
+  return changed;
+}
 
 function readTheme() {
   if (fs.existsSync(themeFilePath)) {
     const json = (readJson(themeFilePath) || {}) as PartialTheme;
+    if (transformTheme(json)) writeTheme(json);
     return json;
   } else {
-    return {} as PartialTheme;
+    return defaultTheme;
   }
 }
 
@@ -90,7 +127,7 @@ const initialUserTheme = readTheme();
 const userThemeAtom = atom<PartialTheme>(initialUserTheme);
 
 export const themeAtom = atom<Theme>((get) => ({
-  ...defaultTheme,
+  ...darkTheme,
   ...get(userThemeAtom),
 }));
 
@@ -135,7 +172,15 @@ export const setTheme = (theme: PartialTheme) => {
   store.set(userThemeAtom, theme);
 };
 
-export async function loadCustomTheme(path: string) {
+export const resetColors = () => {
+  const theme = store.get(themeAtom);
+  const newTheme = theme.modern ? { ...modernTheme } : { ...darkTheme };
+  if (theme.wallpaper) newTheme.wallpaper = theme.wallpaper;
+  setTheme(newTheme);
+  return writeTheme(newTheme);
+};
+
+export async function loadCustomTheme(path) {
   const theme = readJson(path);
   if (!theme) {
     throw new Error('Fail to read json file at ' + path);

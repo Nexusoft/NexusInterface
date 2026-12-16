@@ -1,7 +1,14 @@
+import { markRecoveryPending } from 'lib/session';
+import { TextField } from 'components/TextField';
+import { useAtomValue } from 'jotai';
 import fs from 'fs';
 import path from 'path';
-import { useAtomValue } from 'jotai';
-import { useRef, useEffect, useState, ReactNode } from 'react';
+import { randomInt } from 'crypto';
+import styled from '@emotion/styled';
+import { useTheme } from '@emotion/react';
+import { fade } from 'utils/color';
+
+import { useRef, useEffect, useState } from 'react';
 
 import Form from 'components/Form';
 import ControlledModal, {
@@ -44,7 +51,23 @@ const initialValues = {
   newPhrase: '',
 };
 
+const RecoveryLayout = styled.div(({ theme }) => theme.modern ? {
+  '.recovery-intro': { margin: '0 0 14px', fontSize: 12, lineHeight: 1.7, color: theme.mixer(0.7) },
+  '.recovery-notice': { margin: '0 0 16px', padding: '12px 14px', borderRadius: 9, border: `1px solid ${fade(theme.danger, 0.35)}`, background: fade(theme.danger, 0.7), fontSize: 12, lineHeight: 1.6 },
+  '.recovery-section': { padding: '16px 18px', marginBottom: 16, borderRadius: 12, border: `1px solid ${fade(theme.primary, 0.8)}`, background: fade(theme.primary, 0.97) },
+  h3: { margin: '0 0 14px', fontSize: 12, fontWeight: 600, color: theme.primary },
+  label: { fontSize: 12, textTransform: 'none', marginBottom: 8, color: theme.mixer(0.75) },
+  '.recovery-input': { borderRadius: 8, minHeight: 40 },
+  'input, textarea': { minWidth: 0, fontSize: 13, lineHeight: 1.6 },
+  '.generator': { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' },
+  '.word-count': { width: 120, height: 34, borderRadius: 8, fontSize: 12 },
+  'button': { height: 34, borderRadius: 8, padding: '0 12px', fontSize: 12 },
+  '.recovery-actions': { display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap', marginTop: 20 },
+  '@media (max-width: 500px)': { '.recovery-section': { padding: 14 } },
+} : {});
+
 export default function SetRecoveryModal() {
+  const { modern } = useTheme();
   const hasRecoveryPhrase = useAtomValue(hasRecoveryPhraseAtom);
   const [wordCount, setWordCount] = useState(20);
   const wordlistRef = useRef<string[]>();
@@ -63,13 +86,14 @@ export default function SetRecoveryModal() {
   }, []);
 
   return (
-    <ControlledModal maxWidth={500}>
+    <ControlledModal maxWidth={modern ? 760 : 500}>
       {(closeModal) => (
         <>
           <ControlledModal.Header>
             {__('Recovery phrase')}
           </ControlledModal.Header>
           <ControlledModal.Body>
+            <RecoveryLayout>
             <Form
               name="set-recovery-phrase"
               initialValues={initialValues}
@@ -88,6 +112,9 @@ export default function SetRecoveryModal() {
                 },
                 onSuccess: (result) => {
                   if (!result) return;
+                  if (!hasRecoveryPhrase) {
+                    markRecoveryPending();
+                  }
                   UT.RecoverPhrase(hasRecoveryPhrase);
                   closeModal();
                   openSuccessDialog({
@@ -100,12 +127,12 @@ export default function SetRecoveryModal() {
                 errorMessage: __('Error setting recovery phrase'),
               })}
             >
-              <p>
+              <p className="recovery-intro">
                 {__(
                   'The recovery phrase can be used to recover your account and set a new password and PIN in the event that you lose or forget them. Your recovery phrase must be a minimum of 40 characters, and should ideally be made up of random words.'
                 )}
               </p>
-              <p>
+              <p className="recovery-notice">
                 {__(
                   '<b>Securely store your new recovery phrase in a safe and accessible location, as it cannot be recovered if lost.</b>',
                   undefined,
@@ -118,8 +145,10 @@ export default function SetRecoveryModal() {
                 )}
               </p>
 
-              <FormField label={__('Password')}>
-                <Form.TextFieldWithKeyboard
+              <div className={modern ? 'recovery-section' : undefined}>
+              {modern && <h3>{__('Current credentials')}</h3>}
+              <FormField connectLabel label={__('Password')}>
+                <Form.TextFieldWithKeyboard className="recovery-input" skin={modern ? 'filled-inverted' : 'underline'}
                   name="password"
                   maskable
                   placeholder={__('Your current password')}
@@ -127,8 +156,8 @@ export default function SetRecoveryModal() {
                 />
               </FormField>
 
-              <FormField label={__('PIN')}>
-                <Form.TextFieldWithKeyboard
+              <FormField connectLabel label={__('PIN')}>
+                <Form.TextFieldWithKeyboard className="recovery-input" skin={modern ? 'filled-inverted' : 'underline'}
                   name="pin"
                   maskable
                   placeholder={__('Your current PIN')}
@@ -137,8 +166,9 @@ export default function SetRecoveryModal() {
               </FormField>
 
               {hasRecoveryPhrase && (
-                <FormField label={__('Current recovery phrase')}>
-                  <Form.MultilineTextField
+                <FormField connectLabel label={__('Current recovery phrase')}>
+                  <Form.TextField className="recovery-input" skin={modern ? 'filled-inverted' : 'underline'}
+                    multiline
                     name="phrase"
                     placeholder={__('Enter your recovery phrase')}
                     rows={1}
@@ -146,20 +176,20 @@ export default function SetRecoveryModal() {
                   />
                 </FormField>
               )}
+              </div>
 
-              <div className="mt2">
-                <div className="mt1 flex center space-between">
+              <div className={modern ? 'recovery-section' : 'mt2'}>
+                {modern && <h3>{__('New recovery phrase')}</h3>}
+                <div className={modern ? 'generator' : 'mt1 flex center space-between'}>
                   <Form.Field name="newPhrase" subscription={{}}>
                     {({ input: { onChange } }) => (
                       <Button
-                        skin="hyperlink"
+                        skin={modern ? 'primary' : 'hyperlink'}
                         onClick={() => {
                           if (!wordlistRef.current) return;
                           const words = [];
                           for (let i = 0; i < wordCount; i++) {
-                            const randomIndex = Math.floor(
-                              Math.random() * wordlistRef.current.length
-                            );
+                            const randomIndex = randomInt(wordlistRef.current.length);
                             words.push(wordlistRef.current[randomIndex]);
                           }
                           onChange(words.join(' '));
@@ -170,6 +200,9 @@ export default function SetRecoveryModal() {
                     )}
                   </Form.Field>
                   <Select
+                    className="word-count"
+                    skin={modern ? 'filled-inverted' : 'underline'}
+                    aria-label={__('Number of words')}
                     options={options}
                     value={wordCount}
                     onChange={(wordCount) => {
@@ -178,20 +211,22 @@ export default function SetRecoveryModal() {
                   />
                 </div>
 
-                <FormField label={__('New recovery phrase')}>
-                  <Form.MultilineTextField
+                <FormField connectLabel label={__('New recovery phrase')}>
+                  <Form.TextField className="recovery-input" skin={modern ? 'filled-inverted' : 'underline'}
+                    multiline
                     name="newPhrase"
                     placeholder={__(
                       'Enter your new recovery phrase or click Generate'
                     )}
-                    rows={1}
-                    validate={checkAll(required(), minChars(8))}
+                    rows={modern ? 3 : 1}
+                    validate={checkAll(required(), minChars(40))}
                   />
                 </FormField>
               </div>
 
-              <div className="mt2">
-                <Form.SubmitButton skin="primary" wide>
+              <div className={modern ? 'recovery-actions' : 'mt2'}>
+                {modern && <Button type="button" onClick={closeModal}>{__('Cancel')}</Button>}
+                <Form.SubmitButton skin={modern ? 'filled-primary' : 'primary'} wide={!modern}>
                   {({ submitting }) =>
                     submitting ? (
                       <span>
@@ -207,6 +242,7 @@ export default function SetRecoveryModal() {
                 </Form.SubmitButton>
               </div>
             </Form>
+            </RecoveryLayout>
           </ControlledModal.Body>
         </>
       )}
@@ -214,11 +250,8 @@ export default function SetRecoveryModal() {
   );
 }
 
-function ConfirmRecoveryDialog({
-  phrase,
-  onConfirm,
-  ...rest
-}: ControlledModalProps & { phrase: string; onConfirm?: () => void }) {
+function ConfirmRecoveryDialog({ phrase, onConfirm, ...rest }) {
+  const { modern } = useTheme();
   const [inputValue, setInputValue] = useState('');
   return (
     <ControlledModal maxWidth={500} {...rest}>
@@ -228,8 +261,13 @@ function ConfirmRecoveryDialog({
             {__('Confirm recovery phrase')}
           </ControlledModal.Header>
           <ControlledModal.Body>
-            <MultilineTextField
-              rows={1}
+            <RecoveryLayout>
+            <TextField
+              className="recovery-input"
+              skin={modern ? 'filled-inverted' : 'underline'}
+              aria-label={__('Confirm recovery phrase')}
+              multiline
+              rows={modern ? 3 : 1}
               value={inputValue}
               onChange={(e) => {
                 setInputValue(e.target.value);
@@ -237,11 +275,11 @@ function ConfirmRecoveryDialog({
               autoFocus
               placeholder={__('Enter your new recovery phrase again')}
             />
-            <div className="flex space-between mt2">
+            <div className={modern ? 'recovery-actions' : 'flex space-between mt2'}>
               <Button onClick={closeModal}>{__('Cancel')}</Button>
               <Button
                 type="submit"
-                skin="primary"
+                skin={modern ? 'filled-primary' : 'primary'}
                 onClick={() => {
                   if (inputValue !== phrase) {
                     openErrorDialog({
@@ -261,6 +299,7 @@ function ConfirmRecoveryDialog({
                 {__('Confirm')}
               </Button>
             </div>
+            </RecoveryLayout>
           </ControlledModal.Body>
         </>
       )}

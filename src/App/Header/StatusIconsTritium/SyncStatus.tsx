@@ -1,3 +1,4 @@
+import { useCoreConnected } from 'lib/coreInfo';
 // External Dependencies
 import styled from '@emotion/styled';
 
@@ -18,8 +19,20 @@ const SpinningIcon = styled(Icon)({
   animation: `${animations.spin} 2s linear infinite`,
 });
 
-export default function SyncStatus() {
+export default function SyncStatus({ badge = false }) {
   const synchronized = useSynchronized();
+  const connected = useCoreConnected();
+  const progress = useCoreInfo()?.syncing?.progress;
+  if (badge) {
+    return (
+      <Tooltip.Trigger tooltip={connected && !synchronized ? <SyncTooltip /> : undefined}>
+        <div className="sync-status" tabIndex={0} role="status">
+          {connected && !synchronized ? <SpinningIcon icon={syncingIcon} /> : <Icon className={connected ? 'synchronized-icon' : undefined} icon={connected ? checkIcon : syncingIcon} />}
+          <span>{!connected ? __('Waiting for network') : synchronized ? __('Synchronized') : `${__('Synchronizing')}${progress != null ? ` ${progress}%` : '…'}`}</span>
+        </div>
+      </Tooltip.Trigger>
+    );
+  }
   return synchronized ? (
     <Tooltip.Trigger tooltip={__('Synchronized')}>
       <StatusIcon>

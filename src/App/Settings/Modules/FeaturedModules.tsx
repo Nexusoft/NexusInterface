@@ -1,3 +1,5 @@
+import { useTheme } from '@emotion/react';
+import Group from '../SettingsGroup';
 // External
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
@@ -12,9 +14,7 @@ import SectionSeparator from './SectionSeparator';
 
 __ = __context('Settings.Modules');
 
-const FeaturedModuleList = styled.div({
-  opacity: 0.7,
-});
+const FeaturedModuleList = styled.div(({ theme }) => ({ opacity: theme.modern ? 1 : 0.7 }));
 
 const getNotInstalled = memoize(
   (featuredModules: any[], modulesMap: Record<string, ModuleType>) =>
@@ -22,6 +22,7 @@ const getNotInstalled = memoize(
 );
 
 export default function FeaturedModules() {
+  const { modern } = useTheme();
   const modulesMap = useAtomValue(modulesMapAtom);
   const { data: res } = useQuery({
     queryKey: ['featuredModules'],
@@ -39,8 +40,8 @@ export default function FeaturedModules() {
 
   return (
     !!notInstalledFeaturedModules?.length && (
-      <>
-        <SectionSeparator label={__('Developed by Nexus')} />
+      <Group title={__('Developed by Nexus')}>
+        {!modern && <SectionSeparator label={__('Developed by Nexus')} />}
         <FeaturedModuleList>
           {notInstalledFeaturedModules.map((featuredModule) => (
             <Module.FeaturedModule
@@ -49,7 +50,7 @@ export default function FeaturedModules() {
             />
           ))}
         </FeaturedModuleList>
-      </>
+      </Group>
     )
   );
 }

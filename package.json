@@ -281,8 +281,14 @@
     "zod": "^3.24.1"
   },
   "devEngines": {
-    "node": ">=16.x",
-    "npm": ">=8.x"
+    "runtime": {
+      "name": "node",
+      "version": ">=16.x"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=8.x"
+    }
   },
   "overrides": {
     "react": "$react",

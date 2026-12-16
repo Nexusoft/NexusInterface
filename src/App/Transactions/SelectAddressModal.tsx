@@ -18,9 +18,11 @@ const SubHeading = styled.div({
 });
 
 const Option = styled.div(({ theme }) => ({
-  // opacity: 0.9,
-  margin: '0 -50px',
-  padding: '1em 50px',
+  margin: 0,
+  padding: '12px 0',
+  minWidth: 0,
+  maxWidth: '100%',
+  cursor: 'pointer',
   transitionProperty: 'opacity, background-color',
   transitionDuration: timing.normal,
 
@@ -30,21 +32,33 @@ const Option = styled.div(({ theme }) => ({
   },
 }));
 
-const getKnownTokens = memoize((userTokens?: Token[], accounts?: Account[]) => {
-  userTokens = userTokens || [];
-  const tokens = [{ token: '0', ticker: 'NXS' }, ...userTokens];
-  for (const account of accounts || []) {
-    const tokenAddress = account.token;
-    if (
-      tokenAddress !== '0' &&
-      !userTokens.some((token) => token.address === tokenAddress)
-    ) {
-      tokens.push({
-        ticker: account.ticker || '',
-        token: tokenAddress,
-      });
+const PickerAddress = styled(NexusAddress)({
+  minWidth: 0,
+  maxWidth: '100%',
+  '> div': { maxWidth: '100%', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' },
+  input: { minWidth: 0 },
+});
+
+const getKnownTokens = memoize(
+  (userTokens, accounts) => {
+    const tokens = [];
+    for (const token of userTokens || []) {
+      if (token.address && token.address !== '0' && !tokens.some((known) => known.address === token.address)) {
+        tokens.push(token);
+      }
     }
-  }
+    for (const account of accounts || []) {
+      const tokenAddress = account.token;
+      if (
+        tokenAddress && tokenAddress !== '0' &&
+        !tokens.some((token) => token.address === tokenAddress)
+      ) {
+        tokens.push({
+          name: account.ticker || account.token_name,
+          address: tokenAddress,
+        });
+      }
+    }
   return tokens;
 });
 
@@ -93,7 +107,7 @@ export default function SelectAddressModal({
                     closeModal();
                   }}
                 >
-                  <NexusAddress
+                  <PickerAddress
                     label={
                       account.name || (
                         <span className="dim">{__('Unnamed account')}</span>
@@ -111,15 +125,15 @@ export default function SelectAddressModal({
               <SubHeading>{__('Tokens')}</SubHeading>
               {knownTokens.map((token) => (
                 <Option
-                  key={token.token}
+                  key={token.address}
                   onClick={() => {
-                    onSelect?.(token.token);
+                    onSelect?.(token.address);
                     closeModal();
                   }}
                 >
-                  <NexusAddress
-                    label={<TokenName token={token} />}
-                    address={token.token}
+                  <PickerAddress
+                    label={token.name || <TokenName token={{ ...token, token: token.address }} />}
+                    address={token.address}
                     copyable={false}
                   />
                 </Option>
@@ -137,7 +151,7 @@ export default function SelectAddressModal({
                     closeModal();
                   }}
                 >
-                  <NexusAddress
+                  <PickerAddress
                     label={
                       addressInfo.label
                         ? `${addressInfo.name} - ${addressInfo.label}`

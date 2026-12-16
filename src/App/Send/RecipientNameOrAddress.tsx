@@ -1,3 +1,4 @@
+import { useTheme } from '@emotion/react';
 // External
 import styled from '@emotion/styled';
 import { useAtomValue } from 'jotai';
@@ -264,6 +265,7 @@ export default function RecipientNameOrAddress({
 }: {
   parentFieldName: string;
 }) {
+  const { modern } = useTheme();
   const fieldName = `${parentFieldName}.nameOrAddress`;
   const {
     input: { value: nameOrAddress, onChange, ...inputRest },
@@ -288,6 +290,7 @@ export default function RecipientNameOrAddress({
       <FormField label={__('Send to')}>
         <AutoSuggest
           inputProps={{
+          style: modern ? { borderRadius: 9, minHeight: 42 } : undefined,
             ...inputRest,
             value: nameOrAddress,
             onChange: (...args) => {

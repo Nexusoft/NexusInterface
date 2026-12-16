@@ -67,13 +67,14 @@ function BalanceValue({ children }: { children: ReactNode }) {
   return children;
 }
 
-export function NXSBalanceStat() {
+export function NXSBalanceStat({ compact = false }) {
   const [nxsBalances, tokenBalances] = balancesQuery.use() || [];
   const synchronized = useSynchronized();
   const { hideOverviewBalances } = useAtomValue(settingsAtom);
 
   return (
     <Stat
+      compact={compact}
       tooltipAlign="end"
       tooltip={
         !!tokenBalances?.length &&
@@ -86,7 +87,7 @@ export function NXSBalanceStat() {
         <>
           {!synchronized && nxsBalances && <UnsyncWarning />}
           <span className="v-align">
-            {__('Balance')}
+            {__('My Balance')}
             {tokenBalances?.length === 0 && ' (NXS)'}
           </span>
         </>
@@ -122,7 +123,7 @@ export function NXSFiatBalanceStat() {
       linkTo="/Transactions"
       label={
         <>
-          {__('NXS Balance')} ({currency})
+          {__('NXS Fiat Value')} ({currency})
         </>
       }
       icon={currencyIcons(currency || '')}

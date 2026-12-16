@@ -367,6 +367,9 @@ function GenericTextField(
 
   return (
     <TextFieldWrapper
+      data-wallet-field="text"
+      data-field-error={!!error}
+      data-multiline={!!rest.multiline}
       {...{ className, style, skin, error }}
       multiline={rest.multiline}
       focus={!readOnly && focus}
@@ -388,8 +391,10 @@ function GenericTextField(
   );
 }
 
-export function TextField(props: TextFieldProps) {
-  return <GenericTextField {...props} multiline={false} />;
+export function TextField(props: TextFieldProps & { multiline?: boolean }) {
+  return props.multiline
+    ? <GenericTextField {...props} multiline={true} />
+    : <GenericTextField {...props} multiline={false} />;
 }
 
 export function MultilineTextField(props: MultilineTextFieldProps) {
