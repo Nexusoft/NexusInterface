@@ -154,6 +154,7 @@ export default function Header() {
   const { modern } = useTheme();
   const { pathname } = useLocation();
   const pageLabels = {
+    wallets: __('Wallets'),
     dex: __('DEX'),
     registry: __('Registry'),
     send: __('Send'), transactions: __('Transactions'), addressbook: __('Address book'),
