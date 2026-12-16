@@ -10,7 +10,7 @@ export function readSettings() {
   // Enable lite mode for new users while keeping false as default for existing users
   const userSettings: PartialSettings = readJson(settingsFilePath) || {
     liteMode: true,
-    liteModeNoticeDisabled: true,
+    liteModeNoticeDisabled: false,
   };
   return userSettings;
 }

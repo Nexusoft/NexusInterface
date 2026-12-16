@@ -153,6 +153,16 @@ export const userGenesisAtom = atom(
 export const hasRecoveryPhraseAtom = atom(
   (get) => !!get(profileStatusQuery.valueAtom)?.recovery
 );
+export const recoveryPendingGenesisAtom = atom<string | undefined>(undefined);
+export const recoveryPendingAtom = atom((get) =>
+  !!get(userGenesisAtom) &&
+  get(recoveryPendingGenesisAtom) === get(userGenesisAtom) &&
+  !get(hasRecoveryPhraseAtom)
+);
+export function markRecoveryPending() {
+  store.set(recoveryPendingGenesisAtom, store.get(userGenesisAtom));
+  profileStatusQuery.refetch();
+}
 const userIndexingAtom = atom(
   (get) => get(userStatusQuery.valueAtom)?.indexing
 );

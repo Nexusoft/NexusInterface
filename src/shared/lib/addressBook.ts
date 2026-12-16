@@ -124,3 +124,6 @@ export const deleteContact = (name: string) => {
   delete updatedAddressBook[name];
   store.set(addressBookAtom, updatedAddressBook);
 };
+
+export const selectContact = (name: string) => store.set(selectedContactNameAtom, name);
+export const searchContact = (query: string) => store.set(searchQueryAtom, query);

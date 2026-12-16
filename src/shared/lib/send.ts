@@ -41,8 +41,8 @@ export function getDefaultRecipient() {
   return recipient;
 }
 
-function getDefaultExpiry() {
-  const expiry: Expiry = {
+export function getDefaultExpiry() {
+  const expiry = {
     expireDays: 7,
     expireHours: 0,
     expireMinutes: 0,

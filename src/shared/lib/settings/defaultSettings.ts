@@ -36,6 +36,8 @@ export type Settings = {
   overviewDisplay: OverviewDisplay;
   hideOverviewBalances: boolean;
   displayFiatBalance: boolean;
+  autoHideNavigation: boolean;
+  modernOverviewLayout: 'map' | 'globe';
 
   // Core
   liteMode: boolean;
@@ -118,6 +120,8 @@ export const defaultSettings: Settings = {
   overviewDisplay: 'standard',
   hideOverviewBalances: false,
   displayFiatBalance: false,
+  autoHideNavigation: false,
+  modernOverviewLayout: 'map',
 
   // Core
   liteMode: false,

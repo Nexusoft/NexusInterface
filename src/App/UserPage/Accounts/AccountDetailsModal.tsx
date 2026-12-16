@@ -1,3 +1,7 @@
+
+import { useTheme } from '@emotion/react';
+import ModernAccountDetails from './ModernAccountDetails';
+
 import ControlledModal from 'components/ControlledModal';
 import Button from 'components/Button';
 import InfoField from 'components/InfoField';
@@ -23,8 +27,10 @@ const timeFormatOptions: Intl.DateTimeFormatOptions = {
   second: '2-digit',
 };
 
-export default function AccountDetailsModal({ account }: { account: Account }) {
+export default function AccountDetailsModal({ account }) {
+  const { modern } = useTheme();
   const stakeInfo = stakeInfoQuery.use();
+  if (modern) return <ModernAccountDetails account={account} stakeInfo={stakeInfo} />;
   return (
     <ControlledModal>
       {(closeModal) => (

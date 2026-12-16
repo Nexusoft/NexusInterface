@@ -432,6 +432,8 @@ export default function Select<TValue extends SelectValue>({
   return (
     <>
       <SelectControl
+        data-wallet-field="select"
+        data-field-error={!!error}
         ref={refs(controlRef, ref)}
         active={open}
         onClick={() => {

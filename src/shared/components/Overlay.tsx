@@ -29,7 +29,11 @@ const OverlayComponent = styled.div<{
   },
   ({ zPriority = 0 }) => ({
     zIndex: zIndex.overlays + zPriority,
-  })
+  }),
+  ({ contained }) => contained && {
+    position: 'absolute',
+    contain: 'layout paint',
+  }
 );
 
 const OverlayBackground = styled.div<{
@@ -46,7 +50,9 @@ const OverlayBackground = styled.div<{
   },
   ({ dimmed }) =>
     dimmed && {
-      background: 'rgba(0,0,0,0.5)',
+      background: 'rgba(0, 0, 0, 0.65)',
+      backdropFilter: 'blur(6px)',
+      WebkitBackdropFilter: 'blur(6px)',
     }
 );
 
@@ -63,6 +69,7 @@ export default function Overlay({
   backgroundRef,
   children,
   zPriority,
+  portalContainer,
   ...rest
 }: OverlayProps) {
   const nodeRef = useRef<HTMLDivElement>();
@@ -74,15 +81,16 @@ export default function Overlay({
   };
 
   useEffect(() => {
-    const body = document.getElementsByTagName('body')[0];
-    body.appendChild(getNode());
+    const container = (portalContainer && document.querySelector(portalContainer)) || document.body;
+    container.appendChild(nodeRef.current);
+
     return () => {
-      body.removeChild(getNode());
+      container.removeChild(nodeRef.current);
     };
-  }, []);
+  }, [portalContainer]);
 
   return ReactDOM.createPortal(
-    <OverlayComponent zPriority={zPriority} {...rest}>
+    <OverlayComponent contained={!!portalContainer} zPriority={zPriority} {...rest}>
       <OverlayBackground
         ref={backgroundRef}
         dimmed={dimBackground}

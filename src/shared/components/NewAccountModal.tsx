@@ -1,3 +1,8 @@
+
+import styled from '@emotion/styled';
+import { useTheme } from '@emotion/react';
+import { fade } from 'utils/color';
+
 import ControlledModal from 'components/ControlledModal';
 import Button from 'components/Button';
 import FormField from 'components/FormField';
@@ -14,7 +19,25 @@ import { SuggestionType } from './AutoSuggest';
 
 __ = __context('NewAccount');
 
-const getSuggestions = memoize((userTokens: Token[] | undefined) => [
+const AccountModal = styled(ControlledModal)(({ theme }) => theme.modern && ({
+  '.account-intro': { margin: '0 0 24px', fontSize: 14, lineHeight: 1.7, color: theme.mixer(0.7) },
+  '.account-input': {
+    minHeight: 48, borderRadius: 10,
+    border: `1px solid ${fade(theme.primary, 0.75)}`,
+    background: fade(theme.foreground, 0.96),
+    '&:focus-within': { borderColor: theme.primary, boxShadow: `0 0 0 3px ${fade(theme.primary, 0.9)}` },
+  },
+  '.account-hint': { margin: '8px 0 0', fontSize: 12, lineHeight: 1.6, color: theme.mixer(0.6) },
+  '.account-fee': { padding: '10px 14px', borderRadius: 8, background: fade(theme.primary, 0.92), color: theme.primary, fontSize: 12 },
+  '.account-actions': {
+    marginTop: 28, paddingTop: 20, borderTop: `1px solid ${fade(theme.primary, 0.85)}`,
+    justifyContent: 'flex-end', gap: 12,
+    'button': { minHeight: 44, height: 'auto', padding: '10px 20px' },
+    '@media (max-width: 480px)': { flexDirection: 'column-reverse', 'button': { width: '100%' } },
+  },
+}));
+
+const getSuggestions = memoize((userTokens) => [
   'NXS',
   ...(userTokens ? userTokens.map((t) => t.ticker || t.address) : []),
 ]);
@@ -53,6 +76,7 @@ export default function NewAccountModal({
   tokenName?: string;
   tokenAddress?: string;
 }) {
+  const { modern } = useTheme();
   const tokens = tokensQuery.use();
   const tokenPreset = !!(tokenName || tokenAddress);
   const suggestions = tokenPreset ? [] : getSuggestions(tokens);
@@ -71,11 +95,12 @@ export default function NewAccountModal({
   };
 
   return (
-    <ControlledModal maxWidth={700}>
+    <AccountModal maxWidth={modern ? 580 : 700}>
       {(closeModal) => (
         <>
           <ControlledModal.Header>{__('New account')}</ControlledModal.Header>
           <ControlledModal.Body>
+            {modern && <p className="account-intro">{__('Create a separate account for NXS or a token. Add an optional name to make it easier to recognize.')}</p>}
             <Form
               name="new_account"
               initialValues={initialValues}
@@ -105,15 +130,18 @@ export default function NewAccountModal({
                   >
                     <Form.TextField
                       name="name"
+                      skin={modern ? 'filled-inverted' : undefined}
+                      className={modern ? 'account-input' : undefined}
                       placeholder={__("New account's name")}
                     />
                   </FormField>
+                  {modern && <p className="account-hint">{__('Leave the name blank to create an unnamed account. Adding a name costs a NXS fee.')}</p>}
 
                   <Form.Field
                     name="name"
                     component={({ input }) =>
                       !!input.value && (
-                        <div className="mt1">
+                        <div className={modern ? 'mt1 account-fee' : 'mt1'}>
                           <span>
                             {__('Fee: %{nameFee} NXS', {
                               nameFee: createLocalNameFee,
@@ -127,21 +155,23 @@ export default function NewAccountModal({
                   <div className="mt2">
                     <FormField connectLabel label={__('Token name/address')}>
                       {tokenPreset ? (
-                        <Form.TextField {...selectTokenProps} />
+                        <Form.TextField {...selectTokenProps} skin={modern ? 'filled-inverted' : 'underline'} className={modern ? 'dim account-input' : 'dim'} />
                       ) : (
                         <Form.AutoSuggest
                           {...selectTokenProps}
+                          inputProps={modern ? { skin: 'filled-inverted', className: 'account-input' } : undefined}
                           onSelect={(suggestion) =>
                             form.change('token', suggestion)
                           }
                         />
                       )}
                     </FormField>
+                    {modern && <p className="account-hint">{tokenPreset ? __('The token is selected for this account.') : __('Choose NXS, select one of your tokens, or enter a token name or address.')}</p>}
                   </div>
 
-                  <div className="mt3 flex space-between">
-                    <Button onClick={closeModal}>{__('Cancel')}</Button>
-                    <Form.SubmitButton skin="primary">
+                  <div className={modern ? 'account-actions flex' : 'mt3 flex space-between'}>
+                    <Button type="button" onClick={closeModal}>{__('Cancel')}</Button>
+                    <Form.SubmitButton skin={modern ? 'filled-primary' : 'primary'}>
                       {({ submitting }) =>
                         submitting
                           ? __('Creating account') + '...'
@@ -155,6 +185,6 @@ export default function NewAccountModal({
           </ControlledModal.Body>
         </>
       )}
-    </ControlledModal>
+    </AccountModal>
   );
 }
