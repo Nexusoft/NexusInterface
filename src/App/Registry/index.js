@@ -9,7 +9,7 @@ import Panel from 'components/Panel';
 import ExternalLink from 'components/ExternalLink';
 import RequireLoggedIn from 'components/RequireLoggedIn';
 import GridTracers, { modernGridBackground } from 'components/GridTracers';
-import registryIcon from 'icons/token.svg';
+import registryIcon from 'icons/blockexplorer-invert-white.svg';
 import Tokens, { CreateTokenButton, LookupTokenButton } from './Tokens';
 import Names, { CreateNameButton } from './Names';
 import Namespaces, { CreateNamespaceButton } from './Namespaces';
