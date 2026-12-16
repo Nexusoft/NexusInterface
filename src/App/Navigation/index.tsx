@@ -119,6 +119,7 @@ const NavBar = styled.div(themeStyles([{
     flex: '1 1 0', minHeight: 0, minWidth: 0,
     overflowY: 'auto', overflowX: 'hidden',
     overscrollBehaviorY: 'contain',
+    '&::-webkit-scrollbar:vertical': { width: 2 },
     '> *': { flexShrink: 0 },
   }
 }]));
