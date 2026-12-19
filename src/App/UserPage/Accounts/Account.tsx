@@ -9,7 +9,7 @@ import Icon from 'components/Icon';
 import Button from 'components/Button';
 import { formatNumber } from 'lib/intl';
 import { openModal, showNotification } from 'lib/ui';
-import { clipboard } from 'electron';
+import { copyText } from 'lib/clipboard';
 import walletIcon from 'icons/wallet.svg';
 import logoIcon from 'icons/logo.svg';
 import RegistryIcon from '../../Registry/RegistryIcon';
@@ -81,7 +81,7 @@ export default function Account({ account }) {
         <button type="button" className="account-name" title={account.name || __('Unnamed account')} onClick={() => openModal(AccountDetailsModal, { account })}>{account.name || __('Unnamed account')}</button>
         </div>
         <div className="account-field">
-        <button type="button" className="account-address" title={__('Copy wallet address')} aria-label={__('Copy account address')} onClick={() => { clipboard.writeText(account.address); showNotification(__('Address has been copied to clipboard'), 'success'); }}>{account.address}</button>
+        <button type="button" className="account-address" title={__('Copy wallet address')} aria-label={__('Copy account address')} onClick={async () => { if (!(await copyText(account.address))) return; showNotification(__('Address has been copied to clipboard'), 'success'); }}>{account.address}</button>
         </div>
       </div>
       <div className="account-balance">{formatNumber(totalBalance(account))} <TokenName account={account} /></div>

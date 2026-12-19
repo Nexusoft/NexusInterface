@@ -1,4 +1,5 @@
-import { clipboard, IpcMessageEvent, shell, WebviewTag } from 'electron';
+import { IpcMessageEvent, shell, WebviewTag } from 'electron';
+import { copyText } from 'lib/clipboard';
 
 import { AddressBook, addressBookAtom } from 'lib/addressBook';
 import { callAPI } from 'lib/api';
@@ -269,7 +270,7 @@ function openInBrowser([url]: any[]) {
 }
 
 function copyToClipboard([text]: any[]) {
-  clipboard.writeText(text);
+  void copyText(text);
 }
 
 /**

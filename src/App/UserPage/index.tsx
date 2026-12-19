@@ -22,7 +22,7 @@ import UserOptions from './UserOptions';
 import ProfileDetails, { RecoveryStatus, UserCreationDate } from './ProfileDetails';
 import Button from 'components/Button';
 import Tooltip from 'components/Tooltip';
-import { clipboard } from 'electron';
+import { copyText } from 'lib/clipboard';
 import { showNotification } from 'lib/ui';
 import copyIcon from 'icons/copy.svg';
 import Panel from 'components/Panel';
@@ -103,7 +103,7 @@ export default function UserPage() {
                 <div><dt>{__('Username')}</dt><dd>{username}</dd></div>
                 <div><dt>{__('User created')}</dt><dd><UserCreationDate key={genesis} genesis={genesis} /></dd></div>
                 <div><dt>{__('Recovery phrase')}</dt><dd><RecoveryStatus genesis={genesis} compact /></dd></div>
-                {genesis && <div className="identity-row"><dt>{__('User ID')}</dt><dd className="user-id"><span className="user-id-value">{genesis}</span><Tooltip.Trigger tooltip={__('Copy user ID')}><Button skin="primary" square={30} type="button" aria-label={__('Copy user ID')} onClick={() => { clipboard.writeText(genesis); showNotification(__('User ID copied to clipboard'), 'success'); }}><Icon icon={copyIcon} /></Button></Tooltip.Trigger></dd></div>}
+                {genesis && <div className="identity-row"><dt>{__('User ID')}</dt><dd className="user-id"><span className="user-id-value">{genesis}</span><Tooltip.Trigger tooltip={__('Copy user ID')}><Button skin="primary" square={30} type="button" aria-label={__('Copy user ID')} onClick={async () => { if (!(await copyText(genesis))) return; showNotification(__('User ID copied to clipboard'), 'success'); }}><Icon icon={copyIcon} /></Button></Tooltip.Trigger></dd></div>}
               </dl>
             </section>
           </div>

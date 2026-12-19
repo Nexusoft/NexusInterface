@@ -168,6 +168,7 @@ export default function MapOverview({ children }) {
   const nxs = preview.balances?.find(balance => balance.token === '0');
   const amount = value => settings.hideOverviewBalances || !loggedIn || value == null ? '—' : formatNumber(value);
   const total = nxs ? (nxs.available || 0) + (nxs.stake || 0) : undefined;
+  const pending = nxs ? nxs.unclaimed + nxs.unconfirmed + nxs.immature : undefined;
   const syncProgress = info?.syncing?.progress;
   const syncLabel = !connected ? __('Offline') : synchronized ? __('Synchronized') : `${__('Synchronizing')}${syncProgress != null ? ` ${syncProgress}%` : ''}`;
   const low = samples.length ? Math.min(...samples) : 0;
@@ -215,7 +216,7 @@ export default function MapOverview({ children }) {
       <section className="panel"><Heading icon={walletIcon} title={__('Wallet insights')} /><dl className="facts">
         <div className="fact"><dt>{__('Available balance')}</dt><dd>{amount(nxs?.available)} NXS</dd></div>
         <div className="fact"><dt>{__('Staked balance')}</dt><dd>{amount(nxs?.stake)} NXS</dd></div>
-        <div className="fact"><dt>{__('Unconfirmed balance')}</dt><dd>{amount(nxs?.unconfirmed)} NXS</dd></div>
+        <div className="fact"><dt>{__('Pending balance')}</dt><dd>{amount(pending)} NXS</dd></div>
       </dl></section>
     </div>
   </Dashboard>;

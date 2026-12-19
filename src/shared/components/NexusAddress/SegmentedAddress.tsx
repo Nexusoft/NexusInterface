@@ -1,6 +1,6 @@
 // External
 import { HTMLAttributes, ReactNode, useRef } from 'react';
-import { clipboard } from 'electron';
+import { copyText } from 'lib/clipboard';
 import styled from '@emotion/styled';
 
 // Internal
@@ -52,8 +52,8 @@ const Label = styled.div(({ theme }) => ({
   padding: '.1em .8em',
 }));
 
-function copyAddress(address: string) {
-  clipboard.writeText(address);
+async function copyAddress(address: string) {
+  if (!(await copyText(address))) return;
   showNotification(__('Address has been copied to clipboard'), 'success');
 }
 

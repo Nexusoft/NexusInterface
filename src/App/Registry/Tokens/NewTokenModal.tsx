@@ -14,7 +14,7 @@ import { publishListing } from 'lib/dexListing';
 import { store } from 'lib/store';
 import { activeSessionIdAtom, userGenesisAtom } from 'lib/session';
 
-import { createTokenFee, createLocalNameFee } from 'lib/fees';
+import { createTokenFee, createGlobalNameFee } from 'lib/fees';
 import UT from 'lib/usageTracking';
 
 __ = __context('User.Tokens.NewToken');
@@ -28,9 +28,15 @@ const SubLabel = styled.span(({ theme }) => ({
 function FeeMessage() {
   const supply = useFieldValue('supply');
   const decimals = useFieldValue('decimals');
-  return __(`There is a %{tokenfee} NXS token creation fee, based on supply`, {
-    tokenfee: createTokenFee(supply, decimals),
-  });
+  const name = useFieldValue('name');
+  const tokenFee = createTokenFee(supply, decimals);
+  return <>
+    <div>{__('Token creation fee: %{tokenfee} NXS', { tokenfee: tokenFee })}</div>
+    <div>{__('Estimated token and name fees: %{total} NXS', {
+      total: tokenFee + (name ? createGlobalNameFee : 0),
+    })}</div>
+    <p>{__('Paid from your default NXS account. Network fees and optional DEX listing fees are additional.')}</p>
+  </>;
 }
 
 const initialValues = {
@@ -64,7 +70,7 @@ export default function NewTokenModal() {
                   if (!name) {
                     const confirmed = await confirm({
                       question: __('Create a token without a name?'),
-                      note: __('Adding a name costs a NXS fee'),
+                      note: __('A global token name is optional and costs %{fee} NXS.', { fee: createGlobalNameFee }),
                       labelYes: __("That's Ok"),
                       labelNo: __('Cancel'),
                     });
@@ -142,8 +148,8 @@ export default function NewTokenModal() {
               <FormField connectLabel label={__('Token name')}>
                 <>
                   <SubLabel>
-                    {__('Name Creation Fee: %{tokenFee} NXS (Optional)', {
-                      tokenFee: createLocalNameFee,
+                    {__('Global name fee: %{tokenFee} NXS (Optional)', {
+                      tokenFee: createGlobalNameFee,
                     })}
                   </SubLabel>
                   <Form.TextField

@@ -36,7 +36,7 @@ const QuestionMark = styled(DialogIcon)(themeStyles([({
 })]));
 
 const ConfirmationSurface = styled(Dialog)(({ theme }) => ({
-  width: 'calc(100% - 32px)',
+  width: 'min(500px, calc(100vw - 32px))',
   maxWidth: 500,
   maxHeight: 'calc(100% - 32px)',
   ...modalSurface(theme),
@@ -99,7 +99,7 @@ const ConfirmDialog = ({
   ...rest
 }) => {
   const { modern } = useTheme();
-  return modern ? (<ConfirmationSurface onBackgroundClick={null} escToClose={false} {...rest}>
+  return modern ? (<ConfirmationSurface maxWidth={500} onBackgroundClick={null} escToClose={false} {...rest}>
     {(closeModal) => (
       <ConfirmationBody>
         <QuestionMark>?</QuestionMark>

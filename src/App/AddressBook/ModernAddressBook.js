@@ -5,7 +5,7 @@ import { moduleLayout, modulePanel, moduleAction } from 'utils/moduleStyles';
 import { useEffect, useRef, useState } from 'react';
 
 import styled from '@emotion/styled';
-import { clipboard } from 'electron';
+import { copyText } from 'lib/clipboard';
 import Button from 'components/Button';
 import Dropdown from 'components/Dropdown';
 import { goToSend } from 'lib/send';
@@ -193,7 +193,7 @@ function Details({ contact, coreConnected }) {
           <Tooltip.Trigger tooltip={entry.address} position="top" align="start" maxWidth="min(360px, calc(100vw - 40px))" style={{ fontFamily: 'Consolas, monospace', overflowWrap: 'anywhere' }}><code>{shortAddress(entry.address)}</code></Tooltip.Trigger>
           {(entry.label || entry.isMine) && <span className="badge address-label">{entry.label || __('My address')}</span>}
           <div className="address-actions">
-            <Tooltip.Trigger tooltip={__('Copy address')}><Button type="button" skin="default" square={34} aria-label={__('Copy address')} onClick={() => { clipboard.writeText(entry.address); showNotification(__('Address has been copied to clipboard'), 'success'); }}><Icon icon={copyIcon} /></Button></Tooltip.Trigger>
+            <Tooltip.Trigger tooltip={__('Copy address')}><Button type="button" skin="default" square={34} aria-label={__('Copy address')} onClick={async () => { if (!(await copyText(entry.address))) return; showNotification(__('Address has been copied to clipboard'), 'success'); }}><Icon icon={copyIcon} /></Button></Tooltip.Trigger>
             <QRButton address={entry.address} />
             <Button type="button" skin="filled-primary" disabled={!coreConnected} onClick={() => goToSend({ recipients: [{ nameOrAddress: entry.address }] })}><Icon icon={sendIcon} />{__('Send')}</Button>
           </div>

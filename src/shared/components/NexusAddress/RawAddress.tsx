@@ -2,7 +2,7 @@ import { HTMLAttributes } from 'react';
 // External
 import { useRef } from 'react';
 import { useTheme } from '@emotion/react';
-import { clipboard } from 'electron';
+import { copyText } from 'lib/clipboard';
 import styled from '@emotion/styled';
 
 // Internal
@@ -40,11 +40,11 @@ const CopyButton = styled(Button)(({ theme }) => ({
   ...(theme.modern ? { flexShrink: 0 } : { borderLeft: `1px solid ${theme.mixer(0.125)}` }),
 }));
 
-function copyAddress(
+async function copyAddress(
   address: string,
   inputRef: MutableRefObject<HTMLInputElement | null>
 ) {
-  clipboard.writeText(address);
+  if (!(await copyText(address))) return;
   inputRef.current?.select();
   showNotification(__('Address has been copied to clipboard'), 'success');
 }

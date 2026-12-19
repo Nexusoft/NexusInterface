@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '@emotion/react';
 import styled from '@emotion/styled';
-import { clipboard } from 'electron';
+import { copyText } from 'lib/clipboard';
 
 import ControlledModal from 'components/ControlledModal';
 import Button from 'components/Button';
@@ -92,8 +92,8 @@ export default function TransactionDetailsModal({ txid }) {
                 <div className="transaction-id">
                   <dt className="id-heading">
                     <span>{__('Transaction ID')}</span>
-                    {transactionId && <Button skin="hyperlink" onClick={() => {
-                      clipboard.writeText(transactionId);
+                    {transactionId && <Button skin="hyperlink" onClick={async () => {
+                      if (!(await copyText(transactionId))) return;
                       setCopied(true);
                     }}><span aria-live="polite">{copied ? __('Copied') : __('Copy ID')}</span></Button>}
                   </dt>

@@ -1,6 +1,6 @@
 // External
 import { useRef, useState, useEffect, HTMLAttributes, ReactNode } from 'react';
-import { clipboard } from 'electron';
+import { copyText } from 'lib/clipboard';
 import styled from '@emotion/styled';
 
 // Internal
@@ -117,8 +117,8 @@ function useCheckOverflow() {
   return { overflown, addressRef, contentRef };
 }
 
-function copyAddress(address: string) {
-  clipboard.writeText(address);
+async function copyAddress(address: string) {
+  if (!(await copyText(address))) return;
   showNotification(__('Address has been copied to clipboard'), 'success');
 }
 
