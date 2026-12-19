@@ -306,7 +306,6 @@ function DexContent() {
   return <DexFrame>
     {modern && <GridTracers />}
     <div className="dex-content">
-    {marketsError && <div className="notice" role="alert">{__('Unable to verify DEX listings. Trading is unavailable.')} {marketsError}</div>}
     {quote && !quoteAccount && <div className="notice" role="status">{__('This pair is not currently listed. You can still cancel your existing orders.')}</div>}
     {volumeError && <div className="notice" role="status">{__('Volume is unavailable for some pairs; those pairs appear last.')}</div>}
     {feedError && <div className="notice" role="alert">{feedError} {__('Displayed data may be out of date.')}</div>}

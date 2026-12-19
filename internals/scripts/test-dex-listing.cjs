@@ -14,7 +14,11 @@ let records = [];
 let writes = [];
 let tokenOwner = 'creator';
 const api = async (endpoint, params) => {
-  if (endpoint === 'register/list/assets:asset') return records.slice(params.page * 100, (params.page + 1) * 100);
+  if (endpoint === 'register/list/assets:asset') {
+    assert.equal(typeof params.limit, 'string');
+    assert.equal(typeof params.page, 'string');
+    return records.slice(Number(params.page) * 100, (Number(params.page) + 1) * 100);
+  }
   if (endpoint === 'assets/history/asset') return [records.find(row => row.address === params.address).original || records.find(row => row.address === params.address)];
   if (endpoint === 'finance/history/token') return [{ address: 'token', action: 'CREATE', owner: tokenOwner }];
   if (endpoint === 'assets/create/asset') { writes.push(params); return { success: true, address: 'decision' }; }

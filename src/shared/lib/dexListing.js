@@ -6,7 +6,7 @@ export const LISTING_PROTOCOL = 'nexus-interface-dex-listing-v1';
 async function pages(api, endpoint, params, active = () => true) {
   const all = [];
   for (let page = 0; active(); page += 1) {
-    const rows = await api(endpoint, { ...params, limit: 100, page });
+    const rows = await api(endpoint, { ...params, limit: '100', page: String(page) });
     if (!Array.isArray(rows)) throw new Error('Listing registry response is unavailable.');
     all.push(...rows);
     if (rows.length < 100) return all;
