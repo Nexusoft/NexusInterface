@@ -19,6 +19,7 @@ import {
   ComponentProps,
 } from 'react';
 import ReactDOM from 'react-dom';
+import { refs } from 'utils/misc';
 import styled from '@emotion/styled';
 
 // Internal
@@ -285,7 +286,7 @@ function TooltipTrigger({
       {cloneElement(Children.only(children), {
         onMouseEnter: showTooltip,
         onMouseLeave: hideTooltip,
-        ref: triggerRef,
+        ref: refs(triggerRef, Children.only(children).props.ref),
       })}
       {!!tooltip && active && (
         <TooltipPortal

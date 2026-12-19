@@ -4,6 +4,7 @@ import {
   ReactElement,
   ReactNode,
   RefObject,
+  MouseEvent,
   useRef,
   useState,
 } from 'react';
@@ -116,7 +117,7 @@ function getDropdownStyle(controlElem: HTMLElement | null) {
 
 export interface ControlProps {
   open?: boolean;
-  openDropdown?: () => void;
+  openDropdown?: (event?: MouseEvent<HTMLElement>) => void;
   closeDropdown: () => void;
   ref?: RefObject<HTMLElement | null>;
 }
@@ -130,8 +131,12 @@ export default function Dropdown({
 }) {
   const [open, setOpen] = useState(false);
   const controlRef = useRef<HTMLElement>(null);
+  const [dropdownStyle, setDropdownStyle] = useState({});
 
-  const openDropdown = () => {
+  const openDropdown = (event?: MouseEvent<HTMLElement>) => {
+    const anchor = event?.currentTarget || controlRef.current;
+    if (!anchor) return;
+    setDropdownStyle(getDropdownStyle(anchor));
     setOpen(true);
   };
 
@@ -164,7 +169,7 @@ export default function Dropdown({
       {control}
       {open && (
         <Overlay onBackgroundClick={closeDropdown}>
-          <DropdownComponent style={getDropdownStyle(controlRef.current)}>
+          <DropdownComponent style={dropdownStyle}>
             {dropdownContent}
           </DropdownComponent>
         </Overlay>
