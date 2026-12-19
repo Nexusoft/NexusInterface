@@ -1,7 +1,7 @@
 import { matchesPair, readOrders } from './model';
 import { orderLevel } from './marketData';
 
-export function marketTokens(records) {
+export function marketTokens(records, includeUnnamed = false) {
   const tokens = new Map();
   for (const record of records) {
     const token = String(record.token || record.address || '');
@@ -10,9 +10,9 @@ export function marketTokens(records) {
     const name = ticker.replace(/^local:/i, '');
     // Hide address fallbacks and generated numeric names, while retaining
     // readable tickers that contain digits (for example, TOKEN2).
-    if (!name || name === token || /^[1-9A-HJ-NP-Za-km-z]{40,}$/.test(name) ||
-        (name.length >= 16 && /^\d+(?:[xX]\d+)*$/.test(name))) continue;
-    tokens.set(token, { token, ticker });
+    if (!includeUnnamed && (!name || name === token || /^[1-9A-HJ-NP-Za-km-z]{40,}$/.test(name) ||
+        (name.length >= 16 && /^\d+(?:[xX]\d+)*$/.test(name)))) continue;
+    tokens.set(token, { token, ticker: ticker || token });
   }
   return [...tokens.values()];
 }
@@ -36,14 +36,14 @@ export function sortMarkets(tokens, volumes, selectedToken) {
   });
 }
 
-export async function loadTokens(api, active = () => true) {
+export async function loadTokens(api, active = () => true, includeUnnamed = false) {
   const records = [];
   const limit = 100;
   for (let page = 0; active(); page += 1) {
     const rows = await api('register/list/finance:token', { limit, page, sort: 'created', order: 'asc' });
     if (!Array.isArray(rows)) throw new Error('Token registry unavailable');
     records.push(...rows);
-    if (rows.length < limit) return marketTokens(records);
+    if (rows.length < limit) return marketTokens(records, includeUnnamed);
   }
   return [];
 }

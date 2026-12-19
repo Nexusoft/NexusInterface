@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { useTheme } from '@emotion/react';
 import ModernTokenDetails from './ModernTokenDetails';
+import DexListingToggle from './DexListingToggle';
 
 import ControlledModal from 'components/ControlledModal';
 import InfoField from 'components/InfoField';
@@ -105,6 +106,7 @@ export default function TokenDetailsModal({ token: tokenProp, tokenAddress }) {
                     {token.ticker}
                   </InfoField>
                 )}
+                <DexListingToggle token={token} />
                 <div className="flex space-between">
                   <Button skin="primary"
                     wide

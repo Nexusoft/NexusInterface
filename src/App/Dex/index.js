@@ -21,6 +21,7 @@ import { balancesQuery } from 'lib/user';
 import { store } from 'lib/store';
 import Page from './styles';
 import { loadTokens, loadVolume, marketTokens, sortMarkets } from './markets';
+import { loadListings } from 'lib/dexListing';
 import MarketCharts, { number } from './MarketCharts';
 import { marketBook, orderLevel } from './marketData';
 import { estimateReceive, matchesPair, readOrders, units, validateOrder } from './model';
@@ -79,7 +80,8 @@ function DexContent() {
   const lock = useRef(false);
   const context = useRef(0);
   const signedIn = !!genesis;
-  const tokens = sortMarkets(marketTokens([...accounts.filter((a) => a.token), ...registryTokens]), volumes, quote);
+  const tokens = sortMarkets(registryTokens, volumes, quote);
+  const unlistedAccounts = marketTokens(accounts.filter(a => a.token), true).filter(a => !tokens.some(t => t.token === a.token));
   const quoteAccount = tokens.find((a) => String(a.token) === quote);
   const tokenLabel = (name) => `${__('Nexus token')}: ${name}`;
   const symbol = quote ? tokenLabel(quoteAccount?.ticker || quoteAccount?.token_name || quote) : '';
@@ -100,7 +102,8 @@ function DexContent() {
     async function refreshMarkets() {
       setMarketsLoading(true); setMarketsError(''); setVolumeError(false);
       try {
-        const listed = await loadTokens(callAPI, () => active);
+        const [discovered, listings] = await Promise.all([loadTokens(callAPI, () => active, true), loadListings(callAPI, () => active)]);
+        const listed = discovered.filter(token => listings.get(token.token) === true);
         if (!active) return;
         setRegistryTokens(listed);
         let next = 0;
@@ -115,7 +118,7 @@ function DexContent() {
         }));
         if (active) { setVolumes(ranked); setVolumeError(failed); }
       } catch (e) {
-        if (active) setMarketsError(e?.message || __('Unable to load all markets.'));
+        if (active) { setRegistryTokens([]); setMarketsError(e?.message || __('Unable to load all markets.')); }
       } finally {
         if (active) { setMarketsLoading(false); timer = setTimeout(refreshMarkets, 300000); }
       }
@@ -123,6 +126,12 @@ function DexContent() {
     refreshMarkets();
     return () => { active = false; clearTimeout(timer); };
   }, [session, genesis, revision]);
+
+  useEffect(() => {
+    const refresh = () => setRevision(r => r + 1);
+    window.addEventListener('dex-listing-changed', refresh);
+    return () => window.removeEventListener('dex-listing-changed', refresh);
+  }, []);
 
   useEffect(() => { accountsQuery.refetch(); }, [session, genesis]);
   useEffect(() => () => { context.current += 1; }, []);
@@ -186,6 +195,10 @@ function DexContent() {
       if (!await confirm({ question: summary, note: __('Network fees may apply. Orders are filled in full; funds committed to an open order are unavailable until it is filled or cancelled.'), labelYes: __('Continue'), labelNo: __('Cancel') })) return;
       const pin = await confirmPin();
       if (!pin) return;
+      if (endpoint !== 'market/cancel/order') {
+        const listings = await loadListings(callAPI, () => context.current === version, quote);
+        if (listings.get(quote) !== true) throw new Error(__('This pair is not listed by its creator.'));
+      }
       if (context.current !== version || store.get(activeSessionIdAtom) !== originalSession || store.get(userGenesisAtom) !== genesis) throw new Error(__('Account or market changed. Review the trade again.'));
       const result = await callAPI(endpoint, { ...params, pin });
       if (!result || result.success === false) throw new Error(__('The core did not confirm this request. Refresh your orders before retrying.'));
@@ -274,7 +287,7 @@ function DexContent() {
       const action = owned ? __('Cancel order') : level.ask ? `${__('Sell')} ${symbol}` : `${__('Buy')} ${symbol}`;
       return <tr key={`${level.order.txid}-${i}`} className="book-row" style={{ '--depth-width': `${level.size / maximum * 70}%`, '--depth-color': level.ask ? 'var(--ask-depth, rgba(239,125,135,0.18))' : 'var(--bid-depth, rgba(40,205,150,0.24))' }}>
         <td>{bookNumber(level.size, 2)}</td>
-        <td className={level.ask ? 'ask' : 'bid'}><button type="button" className="book-price" title={action} aria-label={`${action}: ${bookNumber(level.price, 6)} ${symbol}`} disabled={busy || !!feedError || !level.order.txid || (!owned && (!from || !to))} onClick={() => owned
+        <td className={level.ask ? 'ask' : 'bid'}><button type="button" className="book-price" title={action} aria-label={`${action}: ${bookNumber(level.price, 6)} ${symbol}`} disabled={busy || !!feedError || !level.order.txid || (!owned && (!from || !to || !quoteAccount || !!marketsError))} onClick={() => owned
           ? transact('market/cancel/order', { txid: level.order.txid }, `${__('Cancel order')} ${level.order.txid}?`)
           : execute(level.order)}>{bookNumber(level.price, 6)}</button></td>
         <td>{bookNumber(level.total, 4)}</td>
@@ -293,7 +306,8 @@ function DexContent() {
   return <DexFrame>
     {modern && <GridTracers />}
     <div className="dex-content">
-    {marketsError && <div className="notice" role="alert">{__('Unable to load all token pairs. Showing available pairs.')} {marketsError}</div>}
+    {marketsError && <div className="notice" role="alert">{__('Unable to verify DEX listings. Trading is unavailable.')} {marketsError}</div>}
+    {quote && !quoteAccount && <div className="notice" role="status">{__('This pair is not currently listed. You can still cancel your existing orders.')}</div>}
     {volumeError && <div className="notice" role="status">{__('Volume is unavailable for some pairs; those pairs appear last.')}</div>}
     {feedError && <div className="notice" role="alert">{feedError} {__('Displayed data may be out of date.')}</div>}
     {error && <div className="notice" role="alert">{error}</div>}
@@ -339,7 +353,7 @@ function DexContent() {
     </div><section className="ticket">
       <div className="panel-heading"><h2><Icon className="heading-icon" icon={swapIcon} />{__('Trade')}</h2><span className={`status ${connected ? 'connected' : ''}`} role="status">{connected ? `\u25cf ${__('Connected market')}` : loading ? __('Connecting...') : quote ? __('Market offline') : __('Select a market')}</span></div>
       <form onSubmit={create}>
-        <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
+        <fieldset disabled={busy || !quoteAccount || !!marketsError} style={{ border: 0, padding: 0, margin: 0 }}>
           <div className="segments" aria-label={__('Order side')}><button type="button" aria-pressed={side === 'buy'} onClick={() => setSide('buy')}>{__('Buy')}</button><button type="button" aria-pressed={side === 'sell'} onClick={() => setSide('sell')}>{__('Sell')}</button></div>
           {quote && <small className="trade-note">{side === 'buy'
             ? __('Spend NXS to receive %{token}.', { token: symbol })
@@ -361,6 +375,7 @@ function DexContent() {
         </fieldset>
       </form>
     </section></div>
+    {!!unlistedAccounts.length && <label>{__('Manage orders for an unlisted pair')}<select value={unlistedAccounts.some(a => a.token === quote) ? quote : ''} disabled={busy} onChange={e => { if (e.target.value) setQuote(e.target.value); }}><option value="">{__('Select a pair')}</option>{unlistedAccounts.map(a => <option key={a.token} value={a.token}>{a.ticker} / NXS</option>)}</select></label>}
     <section className="order-history"><div className="panel-heading orders-toolbar"><div className="segments" aria-label={__('Your orders')}><button type="button" aria-pressed={ordersTab === 'open'} onClick={() => setOrdersTab('open')}><OrderIcon />{__('My open orders')} <span>({mine.length})</span></button><button type="button" aria-pressed={ordersTab === 'history'} onClick={() => setOrdersTab('history')}><OrderIcon type="history" />{__('Order history')}</button></div>
       <div className="orders-summary"><span><OrderIcon />{__('Open orders')}: <strong>{mine.length}</strong></span><span>{__('Order type')}: <strong>{__('Full fill')}</strong></span><span><OrderIcon type="wallet" />{__('Balance')}: <strong>{bookNumber(accounts.filter((a) => String(a.token) === '0').reduce((total, a) => total + (Number(a.balance) || 0), 0), 4)} NXS</strong></span></div>
     </div>

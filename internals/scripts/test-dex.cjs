@@ -90,6 +90,7 @@ const { marketTokens, sortMarkets, loadTokens, loadVolume } = marketsModule.expo
   const tokens = marketTokens([{token:'0'}, {token:'a',ticker:'A'}, {address:'b',ticker:'B'}, {token:'a',ticker:'Alpha'}]);
   assert.deepEqual(tokens.map(t => t.token), ['a', 'b']);
   assert.equal(tokens[0].ticker, 'Alpha');
+  assert.deepEqual(marketTokens([{address:'unnamed'}], true), [{token:'unnamed', ticker:'unnamed'}]);
   assert.deepEqual(sortMarkets([{token:'low',ticker:'BTC'}, {token:'high',ticker:'btc'}, {token:'local',ticker:'local:BTC'}, {token:'other',ticker:'ETH'}], {low:1,high:20,other:5}).map(t => t.token), ['high','other']);
   assert.deepEqual(marketTokens([{token:'unnamed'}, {token:'a',ticker:'1641720199343x125838909314433020'}, {token:'b',ticker:'12345678901234567890'}, {token:'c',ticker:'8ESD3HYWekXCpPDLb2VSW7FKWkE7KxAp1aKvPsnZNMnnb5yxeH6'}, {token:'d',ticker:'TOKEN2'}]).map(t => t.token), ['d']);
   assert.deepEqual(sortMarkets([...tokens, {token:'c',ticker:'C'}], {a:0,b:20}).map(t => t.token), ['b','a','c']);

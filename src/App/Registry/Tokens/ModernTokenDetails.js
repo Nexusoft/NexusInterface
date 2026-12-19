@@ -8,6 +8,7 @@ import { openModal } from 'lib/ui';
 import { formatDateTime, formatNumber } from 'lib/intl';
 import { fade } from 'utils/color';
 import RegistryModalHeader from '../RegistryModalHeader';
+import DexListingToggle from './DexListingToggle';
 
 __ = __context('User.Tokens.TokenDetails');
 
@@ -68,6 +69,7 @@ export default function ModernTokenDetails({ token }) {
           </dl>
           <section className="address"><div className="label">{__('Token address')}</div><div className="address-row"><code>{token.address || '0'}</code><QRButton address={token.address} /></div></section>
           <section className="address"><div className="label">{__('Token Owner')}</div><div className="address-row"><code>{token.owner || '0'}</code></div></section>
+          <DexListingToggle token={token} />
         </Content>}
       </ControlledModal.Body>
       <ControlledModal.Footer separator><Actions>
