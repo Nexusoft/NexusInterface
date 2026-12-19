@@ -1,4 +1,5 @@
-import { BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow, screen, shell } from 'electron';
+import fs from 'fs';
 import path from 'path';
 import installExtension, {
   REACT_DEVELOPER_TOOLS,
@@ -32,9 +33,31 @@ function installExtensions() {
  * @export
  */
 export async function createWindow(settings) {
-  const fileName =
-    process.platform == 'darwin' ? 'nexuslogo.ico' : 'Nexus_App_Icon_64.png';
-  const iconPath = path.join(assetsDir, 'tray', fileName);
+  const iconPath = process.platform === 'win32'
+    ? path.join(assetsDir, 'icon.ico')
+    : path.join(assetsDir, 'tray', 'Nexus_App_Icon_256.png');
+
+  if (process.platform === 'win32' && !app.isPackaged) {
+    // Electron can register a development shortcut under our AppUserModelID.
+    // Windows prefers that shortcut's icon over BrowserWindow's taskbar icon.
+    const programs = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs');
+    if (fs.existsSync(programs)) {
+      for (const entry of fs.readdirSync(programs)) {
+        if (!entry.toLowerCase().endsWith('.lnk')) continue;
+        const shortcutPath = path.join(programs, entry);
+        try {
+          const shortcut = shell.readShortcutLink(shortcutPath);
+          if (shortcut.appUserModelId !== APP_ID ||
+              path.resolve(shortcut.target).toLowerCase() !== path.resolve(process.execPath).toLowerCase()) continue;
+          if (!shell.writeShortcutLink(shortcutPath, 'update', {
+            icon: iconPath, iconIndex: 0, description: 'Nexus Wallet',
+          })) console.warn('Unable to update Nexus taskbar shortcut icon.');
+        } catch (error) {
+          console.warn('Unable to inspect development shortcut:', error.message);
+        }
+      }
+    }
+  }
 
   const x = Math.max(0, settings.windowX);
   const y = Math.max(0, settings.windowY);
@@ -59,6 +82,19 @@ export async function createWindow(settings) {
       enableRemoteModule: false,
     },
   });
+
+  if (process.platform === 'win32') {
+    // Set the taskbar identity as well as the window icon when hosted by Electron.
+    mainWindow.setAppDetails({
+      appId: APP_ID,
+      appIconPath: iconPath,
+      appIconIndex: 0,
+      relaunchDisplayName: 'Nexus Wallet',
+      relaunchCommand: app.isPackaged
+        ? `"${process.execPath}"`
+        : `"${process.execPath}" "${path.resolve(process.argv[1])}"`,
+    });
+  }
 
   // Load the index.html into the new browser window
   const htmlPath =

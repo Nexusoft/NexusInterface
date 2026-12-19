@@ -104,11 +104,13 @@
       ]
     },
     "win": {
+      "icon": "assets/icon.ico",
       "target": [
         "nsis"
       ],
       "extraResources": [
         "./assets/win32/cores/**/*",
+        "./assets/icon.ico",
         "./assets/installerSidebar.bmp"
       ]
     },

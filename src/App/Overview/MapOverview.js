@@ -18,6 +18,7 @@ import { formatNumber, formatDateTime } from 'lib/intl';
 import { fade, mix } from 'utils/color';
 import walletIcon from 'icons/wallet.svg';
 import lockIcon from 'icons/padlock.svg';
+import unlockIcon from 'icons/padlock-open.svg';
 import checkIcon from 'icons/check.svg';
 import syncingIcon from 'icons/syncing.svg';
 import peersIcon from 'icons/Connections16.svg';
@@ -184,7 +185,7 @@ export default function MapOverview({ children }) {
     style={{ visibility: waitingForPreview || !layoutReady ? 'hidden' : 'visible' }}>
     <div className="summary">
       <section className="card balance"><Icon icon={walletIcon} /><div><h2>{__('Total balance')}</h2><strong>{amount(total)} <em>NXS</em></strong></div></section>
-      <section className="card"><Icon icon={lockIcon} /><div><h2>{__('Login Status')}</h2><strong>{loggedIn ? __('Signed in') : __('Signed out')}</strong></div></section>
+      <section className="card"><Icon icon={loggedIn ? lockIcon : unlockIcon} /><div><h2>{__('Login Status')}</h2><strong>{loggedIn ? __('Signed in') : __('Signed out')}</strong></div></section>
       <section className="card"><Icon className={connected && !synchronized ? 'syncing' : undefined} icon={synchronized && connected ? checkIcon : syncingIcon} /><div><h2>{__('Blockchain sync')}</h2><strong>{syncLabel}</strong></div></section>
       <section className="card"><Icon icon={peersIcon} /><div><h2>{__('Network peers')}</h2><strong>{count != null ? __('%{count} Connected', { count }) : '—'}</strong></div></section>
     </div>
