@@ -119,11 +119,11 @@ export default function Account({ account }) {
               </>
             )}
           >
-            {({ open, controlRef, openDropdown }) => (
+            {({ open, ref, openDropdown }) => (
               <Button
                 type="button" skin="plain" square={32}
                 aria-label={__('Account actions')} aria-haspopup="true" aria-expanded={open}
-                ref={controlRef}
+                ref={ref as RefObject<HTMLButtonElement | null>}
                 onClick={openDropdown}
                 className={open ? 'hover' : undefined}
               >

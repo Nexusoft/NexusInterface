@@ -172,7 +172,7 @@ function Details({ contact, coreConnected }) {
       <div className="contact-actions">
         {coreConnected && <Button type="button" skin="default" onClick={edit}><Icon icon={editIcon} />{__('Edit')}</Button>}
         <Dropdown dropdown={({ closeDropdown }) => <DeleteContactButton type="button" onClick={async () => { closeDropdown(); if (await confirm({ question: __('Delete contact %{name}?', { name: contact.name }), skinYes: 'danger' })) deleteContact(contact.name); }}><Icon icon={trashIcon} aria-hidden="true" />{__('Delete contact')}</DeleteContactButton>}>
-          {({ open, openDropdown }) => <Button type="button" skin="default" square={38} aria-label={__('More contact actions')} aria-haspopup="true" aria-expanded={open} onClick={openDropdown}><span aria-hidden="true">&#8942;</span></Button>}
+          {({ open, ref, openDropdown }) => <Button ref={ref} type="button" skin="default" square={38} aria-label={__('More contact actions')} aria-haspopup="true" aria-expanded={open} onClick={openDropdown}><span aria-hidden="true">&#8942;</span></Button>}
         </Dropdown>
       </div>
     </div>
