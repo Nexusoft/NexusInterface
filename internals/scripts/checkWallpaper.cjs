@@ -21,7 +21,7 @@ const mocks = {
 };
 const compiled = babel.transformFileSync('src/App/AppBackground/index.tsx', {
   configFile: false, babelrc: false,
-  presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' } }], ['@babel/preset-react', { runtime: 'automatic' }]],
+  presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }], ['@babel/preset-react', { runtime: 'automatic' }]],
 }).code;
 const mod = { exports: {} };
 vm.runInNewContext(compiled, {

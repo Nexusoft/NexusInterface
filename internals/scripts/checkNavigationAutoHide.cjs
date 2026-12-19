@@ -4,7 +4,7 @@ const babel = require('@babel/core');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { ThemeProvider } = require('@emotion/react');
-const Color = require('color');
+const Color = require('color').default;
 const state = { settings: {}, modules: {} };
 const mocks = {
   jotai: { useAtomValue: selector => selector() },
@@ -25,11 +25,11 @@ const mocks = {
 };
 const code = babel.transformFileSync('src/App/Navigation/index.tsx', {
   configFile: false, babelrc: false,
-  presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' } }], ['@babel/preset-react', { runtime: 'automatic' }]],
+  presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }], ['@babel/preset-react', { runtime: 'automatic' }]],
 }).code;
 const mod = { exports: {} };
 vm.runInNewContext(code, {
-  module: mod, exports: mod.exports, __context: () => text => text,
+  module: mod, exports: mod.exports, __: text => text, __context: () => text => text,
   require: name => name.startsWith('icons/') ? {} : mocks[name] || require(name),
 });
 function render(modern, autoHide, expanded = false) {

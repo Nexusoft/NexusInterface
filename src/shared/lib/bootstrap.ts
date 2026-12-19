@@ -1,6 +1,6 @@
 // External
 import EventEmitter from 'events';
-import checkDiskSpace from 'check-disk-space';
+import { checkDiskSpace } from 'check-disk-space';
 import fs from 'fs';
 import path from 'path';
 import http, { ClientRequest } from 'http';

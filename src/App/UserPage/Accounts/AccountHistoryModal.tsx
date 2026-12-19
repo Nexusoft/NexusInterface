@@ -24,7 +24,7 @@ import contactIcon from 'icons/address-book.svg';
 
 import { balancesShowFiatAtom } from '../atoms';
 import { totalBalance } from './utils';
-import { ColumnDef } from '@tanstack/react-table';
+import { LegacyColumnDef as ColumnDef } from '@tanstack/react-table/legacy';
 
 __ = __context('User.Accounts.AccountHistory');
 

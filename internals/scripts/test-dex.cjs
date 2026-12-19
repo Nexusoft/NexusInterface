@@ -5,7 +5,7 @@ const Module = require('node:module');
 const filename = require('node:path').resolve('src/App/Dex/model.js');
 const compiled = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
   configFile: false, babelrc: false,
-  presets: [['@babel/preset-env', { targets: { node: 'current' } }]],
+  presets: [['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }]],
 }).code;
 const loaded = new Module(filename);
 loaded._compile(compiled, filename);
@@ -34,7 +34,7 @@ const chartFilename = require('node:path').resolve('src/App/Dex/marketData.js');
 const chartModule = new Module(chartFilename);
 chartModule._compile(babel.transformSync(fs.readFileSync(chartFilename, 'utf8'), {
   configFile: false, babelrc: false,
-  presets: [['@babel/preset-env', { targets: { node: 'current' } }]],
+  presets: [['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }]],
 }).code, chartFilename);
 const { marketBook, depthPoints } = chartModule.exports;
 const bid = { contract: { token: 'token-id', amount: 18 }, order: { token: '0', amount: 10 } };
@@ -83,7 +83,7 @@ const marketsModule = new Module(marketsFilename);
 marketsModule.require = (name) => name === './model' ? loaded.exports : name === './marketData' ? chartModule.exports : require(name);
 marketsModule._compile(babel.transformSync(fs.readFileSync(marketsFilename, 'utf8'), {
   configFile: false, babelrc: false,
-  presets: [['@babel/preset-env', { targets: { node: 'current' } }]],
+  presets: [['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }]],
 }).code, marketsFilename);
 const { marketTokens, sortMarkets, loadTokens, loadVolume } = marketsModule.exports;
 (async () => {

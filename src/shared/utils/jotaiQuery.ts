@@ -89,7 +89,7 @@ export default function jotaiQuery<TQueryFnData, TData = TQueryFnData>(
   };
 
   const createUse =
-    <T>(valueAtom: Atom<T>) =>
+    <T,>(valueAtom: Atom<T>) =>
     () => {
       useEffect(() => {
         if (alwaysOn) return;

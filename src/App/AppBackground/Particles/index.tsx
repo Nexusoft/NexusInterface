@@ -1,20 +1,9 @@
-import { useCallback } from 'react';
-import Particles from 'react-tsparticles';
+import Particles, { ParticlesProvider } from '@tsparticles/react';
 import { loadFull } from 'tsparticles';
 
+const initializeParticles = async engine => { await loadFull(engine); };
+
 const NexusThemeBg = () => {
-  const particlesInit = useCallback(async (engine: any) => {
-    console.log(engine);
-    // you can initiate the tsParticles instance (engine) here, adding custom shapes or presets
-    // this loads the tsparticles package bundle, it's the easiest method for getting everything ready
-    // starting from v2 you can add only the features you need reducing the bundle size
-    await loadFull(engine);
-  }, []);
-
-  const particlesLoaded = useCallback(async (container: any) => {
-    console.log(container);
-  }, []);
-
   const options = {
     name: 'Parallax',
     particles: {
@@ -110,12 +99,9 @@ const NexusThemeBg = () => {
   };
 
   return (
-    <Particles
-      id="tsparticles"
-      init={particlesInit}
-      loaded={particlesLoaded}
-      options={options}
-    />
+    <ParticlesProvider init={initializeParticles}>
+      <Particles id="tsparticles" options={options} />
+    </ParticlesProvider>
   );
 };
 

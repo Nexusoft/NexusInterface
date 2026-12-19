@@ -45,6 +45,6 @@ module.exports = {
     // { addClassesToSVGElement: false },
     // { addAttributesToSVGElement: false },
     'removeStyleElement',
-    'removeScriptElement',
+    'removeScripts',
   ],
 };

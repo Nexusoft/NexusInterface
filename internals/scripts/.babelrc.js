@@ -7,6 +7,7 @@ module.exports = function (api) {
         '@babel/preset-env',
         {
           targets: { node: process.version },
+          modules: 'commonjs',
         },
       ],
     ],

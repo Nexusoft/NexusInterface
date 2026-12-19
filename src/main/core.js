@@ -1,5 +1,5 @@
 import child_process from 'child_process';
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 import log from 'electron-log';
 import fs from 'fs';
 import path from 'path';

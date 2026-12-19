@@ -11,7 +11,7 @@ import { Asset, AssetHistoryEvent, callAPI } from 'lib/api';
 import { handleError } from 'lib/form';
 
 import AssetHistoryDetailsModal from './AssetHistoryDetailsModal';
-import { ColumnDef } from '@tanstack/react-table';
+import { LegacyColumnDef as ColumnDef } from '@tanstack/react-table/legacy';
 
 __ = __context('AssetHistory');
 

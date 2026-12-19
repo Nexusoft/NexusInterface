@@ -11,7 +11,7 @@ import { callAPI, NameEvent, NameRecord } from 'lib/api';
 import { handleError } from 'lib/form';
 
 import NameHistoryDetailsModal from './NameHistoryDetailsModal';
-import { ColumnDef } from '@tanstack/react-table';
+import { LegacyColumnDef as ColumnDef } from '@tanstack/react-table/legacy';
 
 __ = __context('NameHistory');
 

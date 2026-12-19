@@ -1,4 +1,4 @@
-﻿const assert = require('assert/strict');
+const assert = require('assert/strict');
 const fs = require('fs');
 const vm = require('vm');
 const babel = require('@babel/core');
@@ -35,7 +35,7 @@ let observer, cleanup, writes=0;
 const container={clientWidth:1000,clientHeight:700,scrollLeft:0,scrollTop:0,addEventListener(){},removeEventListener(){}};
 const canvas={parentElement:container,style:{},getContext:()=>({setTransform(){writes++;},clearRect(){}})};
 const code = babel.transformSync(fs.readFileSync('src/shared/components/GridTracers.js','utf8'), {
- configFile:false,babelrc:false,presets:[['@babel/preset-env',{targets:{node:'current'}}],['@babel/preset-react',{runtime:'automatic'}]],
+ configFile:false,babelrc:false,presets:[['@babel/preset-env',{targets:{node:'current'},modules:'commonjs'}],['@babel/preset-react',{runtime:'automatic'}]],
 }).code;
 const moduleMock={exports:{}};
 vm.runInNewContext(code,{

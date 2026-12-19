@@ -1,4 +1,4 @@
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const https = require('https');
 const path = require('path');
 const fs = require('fs');

@@ -13,7 +13,6 @@ import {
   useFormState,
   FormRenderProps,
 } from 'react-final-form';
-// TODO: Replace react-final-form-arrays and react-final-form altogether since they seem to be abandonned
 import { FieldArray } from 'react-final-form-arrays';
 import { Config, createForm, FieldValidator } from 'final-form';
 

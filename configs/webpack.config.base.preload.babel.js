@@ -20,6 +20,7 @@ export default merge(baseConfig, {
   module: {
     rules: [
       ...rendererBabelConfig(),
+      { test: /\.css$/, type: 'asset/resource' },
 
       // WOFF2 Font
       {

@@ -89,7 +89,7 @@ const toHeadingId = (text) =>
     .replace(/[^\d\w]/g, '')
     .toLowerCase();
 
-const CodeBlock = styled.code(({ theme }) => ({
+const CodeBlock = styled.pre(({ theme }) => ({
   display: 'block',
   maxWidth: '100%',
   overflow: 'auto',
@@ -127,8 +127,8 @@ class APIDocModal extends Component {
       </div>
     ));
 
-  Headers = ({ level, children, ...rest }) => {
-    const Heading = 'h' + level;
+  Headers = ({ node, children }) => {
+    const Heading = node.tagName;
     const innerText = getInnerText(children);
     return <Heading id={toHeadingId(innerText)}>{innerText}</Heading>;
   };
@@ -169,8 +169,8 @@ class APIDocModal extends Component {
                 h4: this.Headers,
                 h5: this.Headers,
                 h6: this.Headers,
-                code: ({ inline, ...props }) =>
-                  inline ? <InlineCode {...props} /> : <CodeBlock {...props} />,
+                pre: ({ node, ...props }) => <CodeBlock {...props} />,
+                code: ({ node, ...props }) => <InlineCode {...props} />,
               }}
             >
               {displayMD}

@@ -62,12 +62,18 @@ export default function createPeerMapMaterial(map, landColor = '#0097e4', glowCo
         float halo = (1.0 - land) * (farGlow * 0.18 + nearGlow * 0.4);
         float edge = clamp(coast * 1.2, 0.0, 1.0);
         // Keep coastlines at the selected color while shading the solid land.
+        // Preserve the original display-space shading curve. Modern Three.js
+        // supplies linear RGB uniforms, while this decorative map was designed
+        // with sRGB colors before automatic color management was enabled.
+        vec3 landDisplay = sRGBTransferOETF(vec4(landColor, 1.0)).rgb;
+        vec3 glowDisplay = sRGBTransferOETF(vec4(glowColor, 1.0)).rgb;
         float outline = smoothstep(0.05, 0.3, coast);
-        vec3 fill = mix(landColor * 0.38, glowColor, max(detail * 0.35, outline));
+        vec3 fill = mix(landDisplay * 0.38, glowDisplay, max(detail * 0.35, outline));
         float alpha = max(land, clamp(halo + edge, 0.0, 1.0));
         alpha *= mix(glowOpacity, mix(landOpacity, glowOpacity, max(detail * 0.35, outline)), land);
         if (alpha < 0.005) discard;
-        gl_FragColor = vec4(mix(glowColor, fill, land), alpha);
+        gl_FragColor = sRGBTransferEOTF(vec4(mix(glowDisplay, fill, land), alpha));
+        #include <colorspace_fragment>
       }
     `,
   });

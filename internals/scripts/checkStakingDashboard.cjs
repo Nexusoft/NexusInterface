@@ -10,9 +10,9 @@ function load(file, mocks = {}) {
   const module = { exports: {} };
   const code = babel.transformSync(fs.readFileSync(file, 'utf8'), {
     filename: file, configFile: false, babelrc: false,
-    presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' } }], ['@babel/preset-react', { runtime: 'automatic' }]],
+    presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }], ['@babel/preset-react', { runtime: 'automatic' }]],
   }).code;
-  vm.runInNewContext(code, { module, exports: module.exports, require: name => name.startsWith('icons/') ? {} : name === 'components/Icon' ? (() => null) : mocks[name] || require(name), __context: () => text => text });
+  vm.runInNewContext(code, { module, exports: module.exports, require: name => name.startsWith('icons/') ? {} : name === 'components/Icon' ? (() => null) : mocks[name] || require(name), __: text => text, __context: () => text => text });
   return module.exports;
 }
 const helpers = load('src/App/Staking/dashboardData.js');

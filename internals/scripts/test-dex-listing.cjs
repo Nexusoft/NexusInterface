@@ -6,7 +6,7 @@ const filename = require('node:path').resolve('src/shared/lib/dexListing.js');
 const loaded = new Module(filename);
 loaded._compile(babel.transformSync(fs.readFileSync(filename, 'utf8'), {
   configFile: false, babelrc: false,
-  presets: [['@babel/preset-env', { targets: { node: 'current' } }]],
+  presets: [['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }]],
 }).code, filename);
 const { LISTING_PROTOCOL, loadListings, publishListing, latestDecision, tokenCreator } = loaded.exports;
 const event = (address, owner, enabled, created) => ({ address, owner, action: 'CREATE', created, dex_protocol: LISTING_PROTOCOL, dex_token: 'token', dex_quote: '0', dex_enabled: enabled });

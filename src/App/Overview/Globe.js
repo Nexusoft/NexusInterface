@@ -6,7 +6,7 @@ import { isIP } from 'net';
 import * as THREE from 'three';
 import { mapX } from './mapProjection';
 import styled from '@emotion/styled';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import world from 'icons/world-light-white.jpg';
 import terrain from 'icons/earth-topology.png';

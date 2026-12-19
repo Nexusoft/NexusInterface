@@ -1,17 +1,15 @@
 import styled from '@emotion/styled';
 import {
-  ColumnDef,
-  ColumnResizeMode,
+  LegacyColumnDef as ColumnDef,
   getCoreRowModel as defaultGetCoreRowModel,
   getPaginationRowModel as defaultGetPaginationRowModel,
   getSortedRowModel as defaultGetSortedRowModel,
-  flexRender,
-  Row,
-  RowModel,
-  SortDirection,
-  Table as TableType,
-  useReactTable,
-} from '@tanstack/react-table';
+  LegacyRow as Row,
+  LegacyFeatures,
+  LegacyTable as TableType,
+  useLegacyTable as useReactTable,
+} from '@tanstack/react-table/legacy';
+import { flexRender, ColumnResizeMode, RowModel, SortDirection } from '@tanstack/react-table';
 
 import { HTMLAttributes } from 'react';
 import { consts } from 'styles';
@@ -187,9 +185,9 @@ export interface TableProps<TData> extends HTMLAttributes<HTMLDivElement> {
   ) => string;
   enableColumnResizing?: boolean;
   enableSorting?: boolean;
-  getCoreRowModel?: (table: TableType<TData>) => () => RowModel<TData>;
-  getPaginationRowModel?: (table: TableType<any>) => () => RowModel<any>;
-  getSortedRowModel?: (table: TableType<any>) => () => RowModel<any>;
+  getCoreRowModel?: (table: TableType<TData>) => () => RowModel<LegacyFeatures, TData>;
+  getPaginationRowModel?: (table: TableType<any>) => () => RowModel<LegacyFeatures, any>;
+  getSortedRowModel?: (table: TableType<any>) => () => RowModel<LegacyFeatures, any>;
   columnResizeMode?: ColumnResizeMode;
   onRowClick?: (row: Row<TData>, index: number) => void;
 }
@@ -220,7 +218,7 @@ export default function Table<TData>({
     getSortedRowModel,
     columnResizeMode,
   });
-  const rows = table.getPaginationRowModel().rows;
+  const rows = table.getPaginatedRowModel().rows;
   const rowCount = rows.length;
   const pageSize = table.getState().pagination.pageSize;
   const dummyRows = Array.from(

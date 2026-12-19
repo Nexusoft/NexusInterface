@@ -26,7 +26,7 @@ const contactSchema = z.object({
   notes: z.string().optional(),
 });
 
-const addressBookSchema = z.record(contactSchema);
+const addressBookSchema = z.record(z.string(), contactSchema);
 
 export type Contact = z.infer<typeof contactSchema>;
 export type AddressBook = z.infer<typeof addressBookSchema>;

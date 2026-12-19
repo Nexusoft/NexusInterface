@@ -41,7 +41,7 @@ const mocks = {
   'lib/wallet': { navigate: noop },
   'lib/usageTracking': new Proxy({}, { get: () => noop }),
   'lib/intl': { formatNumber: value => String(value ?? 0), formatCurrency: value => String(value ?? 0), formatDateTime: () => 'Date', formatRelativeTime: () => 'recently', getLocale: () => 'en', intlEvents: { on: noop, off: noop } },
-  'three/examples/jsm/controls/OrbitControls': { OrbitControls: class {} },
+  'three/examples/jsm/controls/OrbitControls.js': { OrbitControls: class {} },
   'lib/modules/repo': { getModuleRepoInfo: async () => ({}), verifyModuleRepo: async () => true },
   'data/geoip': { lookup: () => null },
   'consts/paths': { walletDataDir: '/test', homeDir: '/test', defaultCoreDataDir: '/test', settingsFilePath: '/test/settings.json' },
@@ -64,7 +64,7 @@ function load(name, parent = root) {
   if (/\.json$/i.test(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
   if (cache.has(file)) return cache.get(file).exports;
   const module = { exports: {} }; cache.set(file, module);
-  const code = babel.transformSync(fs.readFileSync(file, 'utf8'), { filename: file, configFile: false, babelrc: false, presets: [['@babel/preset-env', { targets: { node: 'current' } }], ['@babel/preset-react', { runtime: 'automatic' }], '@babel/preset-typescript'], plugins: ['@emotion/babel-plugin'] }).code;
+  const code = babel.transformSync(fs.readFileSync(file, 'utf8'), { filename: file, configFile: false, babelrc: false, presets: [['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }], ['@babel/preset-react', { runtime: 'automatic' }], '@babel/preset-typescript'], plugins: ['@emotion/babel-plugin'] }).code;
   vm.runInNewContext(code, { module, exports: module.exports, require: n => load(n, path.dirname(file)), __: translate, __context: () => translate, console, process, Buffer, URL, URLSearchParams, setTimeout, clearTimeout, setInterval, clearInterval, APP_VERSION: '3.2.0-beta.3', BUILD_DATE: '', BACKWARD_COMPATIBLE_VERSION: '3.2.0', LOCK_TESTNET: false, AbortController }, { filename: file });
   return module.exports;
 }

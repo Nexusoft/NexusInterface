@@ -5,10 +5,10 @@ const babel = require('@babel/core');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { ThemeProvider } = require('@emotion/react');
-const Color = require('color');
+const Color = require('color').default;
 let state = { core: {systemInfo: { connections:18, blocks:1234 }}, user:{ status:{genesis:'alice'} }, settings:{} };
 let preview = {owner:'alice', balances:[{token:'0',available:17,stake:2,unconfirmed:1}], transactions:[{txid:'abc123',timestamp:1000,contracts:[{OP:'CREDIT',amount:5,token:'0'}]}]};
-const code = babel.transformSync(fs.readFileSync('src/App/Overview/MapOverview.js','utf8'),{configFile:false,babelrc:false,presets:[['@babel/preset-env',{targets:{node:'current'}}],['@babel/preset-react',{runtime:'automatic'}]]}).code;
+const code = babel.transformSync(fs.readFileSync('src/App/Overview/MapOverview.js','utf8'),{configFile:false,babelrc:false,presets:[['@babel/preset-env',{targets:{node:'current'},modules:'commonjs'}],['@babel/preset-react',{runtime:'automatic'}]]}).code;
 const m={exports:{}};
 const translation = (s, values) => s.replace(/%\{(\w+)\}/g, (_, key) => values[key]);
 vm.runInNewContext(code, {module:m,exports:m.exports, __:translation, __context:()=>translation, setTimeout,clearTimeout,setInterval,clearInterval,
@@ -39,5 +39,5 @@ assert(html.includes('19')); assert(html.includes('Received')); assert(html.incl
 state.settings.hideOverviewBalances=true; html=render();assert(!html.includes('+5'));assert(!html.includes('>19<'));
 state.user.status=null; html=render();assert(html.includes('Signed out'));assert(html.includes('Sign in to view recent activity'));assert(!html.includes('abc123'));
 state.user.status={genesis:'bob'}; html=render();assert(!html.includes('abc123'),'Old user activity must not leak after switching users');
-state.core.systemInfo=undefined;html=render();assert(html.includes('Offline'));assert(!html.includes('● LIVE'));
+state.core.systemInfo=undefined;html=render();assert(html.includes('Offline'));assert(!html.includes('Ã¢â€”Â LIVE'));
 console.log('PASS: dashboard sections, action routes, actual balances/activity, privacy, user switching, and offline states.');

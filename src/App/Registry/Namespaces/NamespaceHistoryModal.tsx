@@ -11,7 +11,7 @@ import { callAPI, Namespace, NamespaceEvent } from 'lib/api';
 import { handleError } from 'lib/form';
 
 import NamespaceHistoryDetailsModal from './NamespaceHistoryDetailsModal';
-import { ColumnDef } from '@tanstack/react-table';
+import { LegacyColumnDef as ColumnDef } from '@tanstack/react-table/legacy';
 
 __ = __context('NamespaceHistory');
 

@@ -5,8 +5,8 @@ const { ThemeProvider } = require('@emotion/react');
 const styled = require('@emotion/styled').default;
 function load(file, mocks = {}) {
   const module = { exports: {} };
-  const code = babel.transformSync(fs.readFileSync(file, 'utf8'), { filename: file, configFile: false, babelrc: false, presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' } }], ['@babel/preset-react', { runtime: 'automatic' }]] }).code;
-  vm.runInNewContext(code, { module, exports: module.exports, require: name => mocks[name] || require(name), __context: () => text => text, setTimeout: fn => { fn(); return 0; }, clearTimeout() {} });
+  const code = babel.transformSync(fs.readFileSync(file, 'utf8'), { filename: file, configFile: false, babelrc: false, presets: ['@babel/preset-typescript', ['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }], ['@babel/preset-react', { runtime: 'automatic' }]] }).code;
+  vm.runInNewContext(code, { module, exports: module.exports, require: name => mocks[name] || require(name), __: text => text, __context: () => text => text, setTimeout: fn => { fn(); return 0; }, clearTimeout() {} });
   return module.exports;
 }
 let saved;

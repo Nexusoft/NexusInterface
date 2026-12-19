@@ -1,6 +1,6 @@
 import { modernAction } from 'utils/buttonStyles';
 import styled from '@emotion/styled';
-import { Table } from '@tanstack/react-table';
+import { LegacyReactTable as Table } from '@tanstack/react-table/legacy';
 import { HTMLAttributes } from 'react';
 
 const PaginationStyled = styled.div({
